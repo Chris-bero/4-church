@@ -1,6 +1,6 @@
 export type ServiceStatus = 'present' | 'absent' | 'excused';
 
-export type AppTab = 'weekly' | 'directory' | 'reports';
+export type AppTab = 'weekly' | 'matrix' | 'directory' | 'reports';
 
 export interface ClassItem {
   id: string;
@@ -26,6 +26,7 @@ export interface WeeklyRecord {
   classId: string;
   serviceStatus: ServiceStatus;
   liturgyAttended: boolean;
+  liturgyStatus?: ServiceStatus;
   lessonPrepared: boolean;
   visitationDone: boolean;
   notes: string;
@@ -41,6 +42,9 @@ export interface ServantCommitmentSummary {
   serviceAbsentCount: number;
   servicePercent: number;
   liturgyCount: number;
+  liturgyPresentCount: number;
+  liturgyExcusedCount: number;
+  liturgyAbsentCount: number;
   liturgyPercent: number;
   lessonPrepCount: number;
   lessonPrepPercent: number;

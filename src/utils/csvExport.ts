@@ -1,5 +1,6 @@
 import type { Servant, ServantCommitmentSummary, WeeklyRecord } from '../types';
-import { formatArabicDayMonth } from './dateUtils';
+import { formatFridayDayMonth } from './dateUtils';
+import { calculateWeeklyScore, getLiturgyStatus } from './scoring';
 
 function escapeCsvCell(value: string | number): string {
   const str = String(value);
@@ -37,10 +38,12 @@ export function exportCommitmentReportCsv(
     'الفصل',
     'الأسابيع المسجلة',
     'حضر الخدمة',
-    'اعتذر',
-    'غاب',
+    'اعتذر عن الخدمة',
+    'غاب عن الخدمة',
     'نسبة حضور الخدمة (%)',
-    'عدد مرات القداس',
+    'حضر القداس',
+    'اعتذر عن القداس',
+    'غاب عن القداس',
     'نسبة حضور القداس (%)',
     'عدد مرات التحضير',
     'نسبة تحضير الدرس (%)',
@@ -59,7 +62,9 @@ export function exportCommitmentReportCsv(
         r.serviceExcusedCount,
         r.serviceAbsentCount,
         `${r.servicePercent}%`,
-        r.liturgyCount,
+        r.liturgyPresentCount,
+        r.liturgyExcusedCount,
+        r.liturgyAbsentCount,
         `${r.liturgyPercent}%`,
         r.lessonPrepCount,
         `${r.lessonPrepPercent}%`,
@@ -78,7 +83,7 @@ export function exportCommitmentReportCsv(
 }
 
 /**
- * Exports the All-Weeks Matrix to UTF-8 BOM CSV with compact Arabic status tokens (خ/ق/ت/ف).
+ * Exports the All-Servants Weekly Matrix to UTF-8 BOM CSV with weekly score % and compact (خ/ق/ت/ف) breakdown.
  */
 export function exportAllWeeksMatrixCsv(
   servants: Array<{ servant: Servant; className: string }>,
@@ -90,30 +95,51 @@ export function exportAllWeeksMatrixCsv(
   const headers = [
     'اسم الخادم',
     'الفصل',
-    ...weekDates.map((d) => formatArabicDayMonth(d)),
+    ...weekDates.map((d) => formatFridayDayMonth(d)),
+    'متوسط التقييم (%)',
   ];
 
   const lines = [
     headers.map(escapeCsvCell).join(','),
     ...servants.map(({ servant, className }) => {
+      let scoreSum = 0;
+      let scoreCount = 0;
+
       const cells = weekDates.map((d) => {
         const rec = recordsByKey.get(`${d}_${servant.id}`);
         if (!rec) return '—';
-        const parts: string[] = [];
-        if (rec.serviceStatus === 'present') parts.push('خ:حضر');
-        else if (rec.serviceStatus === 'excused') parts.push('خ:اعتذر');
-        else parts.push('خ:غاب');
-        if (rec.liturgyAttended) parts.push('ق');
-        if (rec.lessonPrepared) parts.push('ت');
-        if (rec.visitationDone) parts.push('ف');
-        return parts.join(' | ');
+        const score = calculateWeeklyScore(rec);
+        scoreSum += score;
+        scoreCount += 1;
+
+        const litStatus = getLiturgyStatus(rec);
+        const parts: string[] = [
+          `${score}%`,
+          rec.serviceStatus === 'present'
+            ? 'خ:✓'
+            : rec.serviceStatus === 'excused'
+              ? 'خ:ع'
+              : 'خ:✗',
+          litStatus === 'present'
+            ? 'ق:✓'
+            : litStatus === 'excused'
+              ? 'ق:ع'
+              : 'ق:✗',
+          rec.lessonPrepared ? 'ت:✓' : 'ت:✗',
+          rec.visitationDone ? 'ف:✓' : 'ف:✗',
+        ];
+        return parts.join(' ');
       });
-      return [servant.name, className, ...cells].map(escapeCsvCell).join(',');
+
+      const avg = scoreCount > 0 ? `${Math.round(scoreSum / scoreCount)}%` : '—';
+      return [servant.name, className, ...cells, avg]
+        .map(escapeCsvCell)
+        .join(',');
     }),
   ];
 
   downloadUtf8BomCsv(
-    `مصفوفة-الأسابيع_${startDate}_إلى_${endDate}.csv`,
+    `شبكة-الخدام_${startDate}_إلى_${endDate}.csv`,
     lines
   );
 }

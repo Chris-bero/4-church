@@ -1,4 +1,5 @@
 import type { ClassItem, Servant, WeeklyRecord } from '../types';
+import { getLiturgyStatus } from './scoring';
 
 export interface SmartAlertItem {
   id: string;
@@ -67,7 +68,7 @@ export function computeSmartAlerts(
     );
     const liturgyMissedStreak = countRecentConsecutive(
       recs,
-      (r) => !r.liturgyAttended
+      (r) => getLiturgyStatus(r) === 'absent'
     );
     const prepMissedStreak = countRecentConsecutive(
       recs,

@@ -45,6 +45,7 @@ import {
   DEMO_OWNER_ID,
   type DemoDataset,
 } from '../data/demoSeed';
+import { getLiturgyStatus } from '../utils/scoring';
 
 const DEMO_STORAGE_KEY = 'grade4_service_demo_v3';
 const DEMO_MODE_KEY = 'reaya_demo_mode_active';
@@ -89,6 +90,7 @@ interface UpsertWeeklyInput {
   servant: Servant;
   serviceStatus?: ServiceStatus;
   liturgyAttended?: boolean;
+  liturgyStatus?: ServiceStatus;
   lessonPrepared?: boolean;
   visitationDone?: boolean;
   notes?: string;
@@ -291,13 +293,23 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
               ? data.visitationDone
               : Array.isArray(data.visitedStudentIds) &&
                 data.visitedStudentIds.length > 0;
+          const rawLiturgyStatus = data.liturgyStatus;
+          const liturgyStatus: ServiceStatus =
+            rawLiturgyStatus === 'present' ||
+            rawLiturgyStatus === 'excused' ||
+            rawLiturgyStatus === 'absent'
+              ? rawLiturgyStatus
+              : Boolean(data.liturgyAttended)
+                ? 'present'
+                : 'absent';
           return {
             id: d.id,
             weekDate: String(data.weekDate ?? ''),
             servantId: String(data.servantId ?? ''),
             classId: String(data.classId ?? ''),
             serviceStatus: (data.serviceStatus as ServiceStatus) ?? 'absent',
-            liturgyAttended: Boolean(data.liturgyAttended),
+            liturgyAttended: liturgyStatus === 'present',
+            liturgyStatus,
             lessonPrepared: Boolean(data.lessonPrepared),
             visitationDone,
             notes: String(data.notes ?? ''),
@@ -689,13 +701,25 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       const recordId = `${input.weekDate}_${input.servant.id}`;
       const existing = weeklyRecords.find((r) => r.id === recordId);
 
+      const resolvedLiturgyStatus: ServiceStatus =
+        input.liturgyStatus !== undefined
+          ? input.liturgyStatus
+          : input.liturgyAttended !== undefined
+            ? input.liturgyAttended
+              ? 'present'
+              : 'absent'
+            : existing
+              ? getLiturgyStatus(existing)
+              : 'absent';
+
       const nextRecord: WeeklyRecord = {
         id: recordId,
         weekDate: input.weekDate,
         servantId: input.servant.id,
         classId: input.servant.classId,
         serviceStatus: input.serviceStatus ?? existing?.serviceStatus ?? 'absent',
-        liturgyAttended: input.liturgyAttended ?? existing?.liturgyAttended ?? false,
+        liturgyAttended: resolvedLiturgyStatus === 'present',
+        liturgyStatus: resolvedLiturgyStatus,
         lessonPrepared: input.lessonPrepared ?? existing?.lessonPrepared ?? false,
         visitationDone: input.visitationDone ?? existing?.visitationDone ?? false,
         notes: clampString(input.notes ?? existing?.notes ?? '', 1000),
@@ -718,6 +742,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
           const updatePayload: Record<string, unknown> = {
             serviceStatus: nextRecord.serviceStatus,
             liturgyAttended: nextRecord.liturgyAttended,
+            liturgyStatus: nextRecord.liturgyStatus,
             lessonPrepared: nextRecord.lessonPrepared,
             visitationDone: nextRecord.visitationDone,
             visitedStudentIds: deleteField(),
@@ -735,6 +760,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
             classId: nextRecord.classId,
             serviceStatus: nextRecord.serviceStatus,
             liturgyAttended: nextRecord.liturgyAttended,
+            liturgyStatus: nextRecord.liturgyStatus,
             lessonPrepared: nextRecord.lessonPrepared,
             visitationDone: nextRecord.visitationDone,
             notes: nextRecord.notes,
@@ -771,6 +797,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
           classId: srv.classId,
           serviceStatus: 'present',
           liturgyAttended: false,
+          liturgyStatus: 'absent',
           lessonPrepared: false,
           visitationDone: false,
           notes: '',
@@ -797,6 +824,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
             classId: srv.classId,
             serviceStatus: 'present',
             liturgyAttended: false,
+            liturgyStatus: 'absent',
             lessonPrepared: false,
             visitationDone: false,
             notes: '',
@@ -905,11 +933,13 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
 
         await commitInChunks(payload.weeklyRecords, (batch, rec) => {
           const ref = doc(firestoreDb, 'weekly_records', rec.id);
+          const litStatus = getLiturgyStatus(rec);
           if (existingRecordIds.has(rec.id)) {
             batch.update(ref, {
               classId: rec.classId,
               serviceStatus: rec.serviceStatus,
-              liturgyAttended: rec.liturgyAttended,
+              liturgyAttended: litStatus === 'present',
+              liturgyStatus: litStatus,
               lessonPrepared: rec.lessonPrepared,
               visitationDone: rec.visitationDone,
               visitedStudentIds: deleteField(),
@@ -922,7 +952,8 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
               servantId: rec.servantId,
               classId: rec.classId,
               serviceStatus: rec.serviceStatus,
-              liturgyAttended: rec.liturgyAttended,
+              liturgyAttended: litStatus === 'present',
+              liturgyStatus: litStatus,
               lessonPrepared: rec.lessonPrepared,
               visitationDone: rec.visitationDone,
               notes: rec.notes,

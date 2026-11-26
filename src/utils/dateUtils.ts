@@ -61,6 +61,16 @@ export function formatArabicDayMonth(ymd: string): string {
   }).format(date);
 }
 
+/**
+ * Formats a YYYY-MM-DD date string as "جمعة DD/MM" (e.g., "جمعة 02/10").
+ */
+export function formatFridayDayMonth(ymd: string): string {
+  const parts = ymd.split('-');
+  if (parts.length !== 3) return ymd;
+  const [, month, day] = parts;
+  return `جمعة ${day.padStart(2, '0')}/${month.padStart(2, '0')}`;
+}
+
 export function getDateRangePreset(
   preset: 'this_month' | 'last_3_months' | 'this_year',
   referenceDate: Date = new Date()

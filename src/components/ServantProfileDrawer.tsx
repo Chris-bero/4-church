@@ -1,7 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { X, Phone, MessageCircle, Lock, Save } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext';
-import { formatArabicShortDate } from '../utils/dateUtils';
+import { formatFridayDayMonth } from '../utils/dateUtils';
+import {
+  calculateWeeklyScore,
+  getLiturgyStatus,
+  getWeeklyScoreTone,
+} from '../utils/scoring';
 import {
   buildEncouragementCheckInMessage,
   buildVisitationReminderMessage,
@@ -55,7 +60,9 @@ export function ServantProfileDrawer({
   const kpis = useMemo(() => {
     const weeks = servantRecordsDesc.length;
     const present = servantRecordsDesc.filter((r) => r.serviceStatus === 'present').length;
-    const liturgy = servantRecordsDesc.filter((r) => r.liturgyAttended).length;
+    const liturgy = servantRecordsDesc.filter(
+      (r) => getLiturgyStatus(r) === 'present'
+    ).length;
     const prep = servantRecordsDesc.filter((r) => r.lessonPrepared).length;
     const visitation = servantRecordsDesc.filter((r) => r.visitationDone).length;
     const pct = (n: number) => (weeks > 0 ? Math.round((n / weeks) * 100) : 0);
@@ -290,67 +297,93 @@ export function ServantProfileDrawer({
               </div>
             ) : (
               <div className="border border-[#e2e8f0] rounded-xl divide-y divide-slate-100 overflow-hidden">
-                {servantRecordsDesc.slice(0, 8).map((rec) => (
-                  <div
-                    key={rec.id}
-                    className="px-4 py-3 flex items-center justify-between gap-3 bg-white"
-                  >
-                    <span className="text-xs font-semibold text-slate-700 tabular-nums">
-                      {formatArabicShortDate(rec.weekDate)}
-                    </span>
+                {servantRecordsDesc.slice(0, 8).map((rec) => {
+                  const score = calculateWeeklyScore(rec);
+                  const tone = getWeeklyScoreTone(score);
+                  const litStatus = getLiturgyStatus(rec);
+                  return (
+                    <div
+                      key={rec.id}
+                      className="px-4 py-3 flex items-center justify-between gap-3 bg-white"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span className="text-xs font-semibold text-slate-700 tabular-nums">
+                          {formatFridayDayMonth(rec.weekDate)}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-md border text-[11px] font-extrabold tabular-nums ${
+                            tone === 'high'
+                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                              : tone === 'mid'
+                                ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                : 'bg-rose-50 text-rose-700 border-rose-200'
+                          }`}
+                        >
+                          {score}%
+                        </span>
+                      </div>
 
-                    <div className="flex items-center gap-1.5 text-[11px] font-bold">
-                      <span
-                        title={
-                          rec.serviceStatus === 'present'
-                            ? 'حضر الخدمة'
-                            : rec.serviceStatus === 'excused'
-                              ? 'اعتذر عن الخدمة'
-                              : 'غاب عن الخدمة'
-                        }
-                        className={`w-7 h-7 rounded-lg inline-flex items-center justify-center ${
-                          rec.serviceStatus === 'present'
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : rec.serviceStatus === 'excused'
-                              ? 'bg-amber-100 text-amber-800'
+                      <div className="flex items-center gap-1.5 text-[11px] font-bold">
+                        <span
+                          title={
+                            rec.serviceStatus === 'present'
+                              ? 'حضر الخدمة'
+                              : rec.serviceStatus === 'excused'
+                                ? 'اعتذر عن الخدمة'
+                                : 'غاب عن الخدمة'
+                          }
+                          className={`w-7 h-7 rounded-lg inline-flex items-center justify-center ${
+                            rec.serviceStatus === 'present'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : rec.serviceStatus === 'excused'
+                                ? 'bg-amber-100 text-amber-800'
+                                : 'bg-rose-100 text-rose-700'
+                          }`}
+                        >
+                          خ
+                        </span>
+                        <span
+                          title={
+                            litStatus === 'present'
+                              ? 'حضر القداس'
+                              : litStatus === 'excused'
+                                ? 'اعتذر عن القداس'
+                                : 'لم يحضر القداس'
+                          }
+                          className={`w-7 h-7 rounded-lg inline-flex items-center justify-center ${
+                            litStatus === 'present'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : litStatus === 'excused'
+                                ? 'bg-amber-100 text-amber-800'
+                                : 'bg-rose-100 text-rose-700'
+                          }`}
+                        >
+                          ق
+                        </span>
+                        <span
+                          title={rec.lessonPrepared ? 'تم التحضير' : 'لم يحضر الدرس'}
+                          className={`w-7 h-7 rounded-lg inline-flex items-center justify-center ${
+                            rec.lessonPrepared
+                              ? 'bg-emerald-100 text-emerald-800'
                               : 'bg-rose-100 text-rose-700'
-                        }`}
-                      >
-                        خ
-                      </span>
-                      <span
-                        title={rec.liturgyAttended ? 'حضر القداس' : 'لم يحضر القداس'}
-                        className={`w-7 h-7 rounded-lg inline-flex items-center justify-center ${
-                          rec.liturgyAttended
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-slate-100 text-slate-400'
-                        }`}
-                      >
-                        ق
-                      </span>
-                      <span
-                        title={rec.lessonPrepared ? 'تم التحضير' : 'لم يحضر الدرس'}
-                        className={`w-7 h-7 rounded-lg inline-flex items-center justify-center ${
-                          rec.lessonPrepared
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-slate-100 text-slate-400'
-                        }`}
-                      >
-                        ت
-                      </span>
-                      <span
-                        title={rec.visitationDone ? 'تم الافتقاد' : 'لم يفتقد'}
-                        className={`w-7 h-7 rounded-lg inline-flex items-center justify-center ${
-                          rec.visitationDone
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-rose-50 text-rose-400'
-                        }`}
-                      >
-                        ف
-                      </span>
+                          }`}
+                        >
+                          ت
+                        </span>
+                        <span
+                          title={rec.visitationDone ? 'تم الافتقاد' : 'لم يفتقد'}
+                          className={`w-7 h-7 rounded-lg inline-flex items-center justify-center ${
+                            rec.visitationDone
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-rose-100 text-rose-700'
+                          }`}
+                        >
+                          ف
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

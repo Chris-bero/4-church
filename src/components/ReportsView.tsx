@@ -18,11 +18,16 @@ import type {
   WeeklyRecord,
 } from '../types';
 import {
-  formatArabicDayMonth,
   formatArabicShortDate,
+  formatFridayDayMonth,
   formatLocalYMD,
   getDateRangePreset,
 } from '../utils/dateUtils';
+import {
+  calculateWeeklyScore,
+  getLiturgyStatus,
+  getWeeklyScoreTone,
+} from '../utils/scoring';
 import {
   exportAllWeeksMatrixCsv,
   exportCommitmentReportCsv,
@@ -97,7 +102,9 @@ export function ReportsView({ onOpenServantProfile }: ReportsViewProps) {
         let servicePresentCount = 0;
         let serviceExcusedCount = 0;
         let serviceAbsentCount = 0;
-        let liturgyCount = 0;
+        let liturgyPresentCount = 0;
+        let liturgyExcusedCount = 0;
+        let liturgyAbsentCount = 0;
         let lessonPrepCount = 0;
         let visitationCount = 0;
 
@@ -106,7 +113,11 @@ export function ReportsView({ onOpenServantProfile }: ReportsViewProps) {
           else if (r.serviceStatus === 'excused') serviceExcusedCount += 1;
           else serviceAbsentCount += 1;
 
-          if (r.liturgyAttended) liturgyCount += 1;
+          const litStatus = getLiturgyStatus(r);
+          if (litStatus === 'present') liturgyPresentCount += 1;
+          else if (litStatus === 'excused') liturgyExcusedCount += 1;
+          else liturgyAbsentCount += 1;
+
           if (r.lessonPrepared) lessonPrepCount += 1;
           if (r.visitationDone) visitationCount += 1;
         });
@@ -122,8 +133,11 @@ export function ReportsView({ onOpenServantProfile }: ReportsViewProps) {
           serviceExcusedCount,
           serviceAbsentCount,
           servicePercent: pct(servicePresentCount),
-          liturgyCount,
-          liturgyPercent: pct(liturgyCount),
+          liturgyCount: liturgyPresentCount,
+          liturgyPresentCount,
+          liturgyExcusedCount,
+          liturgyAbsentCount,
+          liturgyPercent: pct(liturgyPresentCount),
           lessonPrepCount,
           lessonPrepPercent: pct(lessonPrepCount),
           visitationCount,
@@ -138,7 +152,7 @@ export function ReportsView({ onOpenServantProfile }: ReportsViewProps) {
       });
   }, [servants, rangedRecords, selectedClassId, classMap]);
 
-  // All-Weeks Matrix data (unique sorted weekDates in range + lookup map)
+  // All-Weeks Matrix data (unique chronologically sorted Friday weekDates in range)
   const matrixWeeks = useMemo(() => {
     const set = new Set<string>();
     rangedRecords.forEach((r) => {
@@ -146,7 +160,7 @@ export function ReportsView({ onOpenServantProfile }: ReportsViewProps) {
         set.add(r.weekDate);
       }
     });
-    return Array.from(set).sort((a, b) => b.localeCompare(a));
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [rangedRecords, selectedClassId]);
 
   const recordsByKey = useMemo(() => {
@@ -167,7 +181,9 @@ export function ReportsView({ onOpenServantProfile }: ReportsViewProps) {
       const presentCount = clsRecords.filter(
         (r) => r.serviceStatus === 'present'
       ).length;
-      const liturgyCount = clsRecords.filter((r) => r.liturgyAttended).length;
+      const liturgyCount = clsRecords.filter(
+        (r) => getLiturgyStatus(r) === 'present'
+      ).length;
       const prepCount = clsRecords.filter((r) => r.lessonPrepared).length;
       const visitationCount = clsRecords.filter((r) => r.visitationDone).length;
 
@@ -587,11 +603,22 @@ export function ReportsView({ onOpenServantProfile }: ReportsViewProps) {
                         </span>
                       </td>
                       <td className="py-3.5 px-4 text-center tabular-nums">
-                        <span className="font-bold text-[#1e293b]">
+                        <span
+                          className={`font-bold ${
+                            r.weeksTracked === 0
+                              ? 'text-slate-400'
+                              : r.liturgyPercent >= 75
+                                ? 'text-emerald-700'
+                                : r.liturgyPercent >= 50
+                                  ? 'text-amber-700'
+                                  : 'text-rose-700'
+                          }`}
+                        >
                           {r.liturgyPercent}%
                         </span>
                         <span className="block text-[11px] text-slate-400">
-                          {r.liturgyCount} من {r.weeksTracked}
+                          {r.liturgyPresentCount} حضر · {r.liturgyExcusedCount} اعتذر ·{' '}
+                          {r.liturgyAbsentCount} غاب
                         </span>
                       </td>
                       <td className="py-3.5 px-4 text-center tabular-nums">
@@ -628,24 +655,20 @@ export function ReportsView({ onOpenServantProfile }: ReportsViewProps) {
           )}
         </div>
       ) : (
-        /* All-Weeks Matrix with (خ / ق / ت / ف) Badges */
+        /* All-Weeks Matrix with Weekly Score (%) + (خ / ق / ت / ف) Sub-Indicators */
         <div className="bg-white border border-[#e2e8f0] rounded-2xl overflow-hidden">
           <div className="px-5 py-3.5 border-b border-[#e2e8f0] bg-slate-50/70 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
             <span className="font-bold text-[#1e293b]">
-              مصفوفة المتابعة لكل الأسابيع ({matrixWeeks.length} أسبوع)
+              شبكة التقييم الأسبوعي ({matrixWeeks.length} جمعة)
             </span>
             <div className="flex flex-wrap items-center gap-3">
+              <span className="text-emerald-700 font-semibold tabular-nums">≥ 80%</span>
+              <span className="text-amber-700 font-semibold tabular-nums">50–79%</span>
+              <span className="text-rose-700 font-semibold tabular-nums">&lt; 50%</span>
+              <span aria-hidden="true" className="text-slate-300">|</span>
               <span>
-                <strong>خ</strong>: الخدمة
-              </span>
-              <span>
-                <strong>ق</strong>: القداس
-              </span>
-              <span>
-                <strong>ت</strong>: التحضير
-              </span>
-              <span>
-                <strong>ف</strong>: الافتقاد
+                <strong>خ</strong>: الخدمة · <strong>ق</strong>: القداس ·{' '}
+                <strong>ت</strong>: التحضير · <strong>ف</strong>: الافتقاد
               </span>
             </div>
           </div>
@@ -659,14 +682,15 @@ export function ReportsView({ onOpenServantProfile }: ReportsViewProps) {
               <table className="w-full text-right border-collapse">
                 <thead>
                   <tr className="border-b border-[#e2e8f0] bg-slate-50 text-xs font-bold text-slate-600">
-                    <th className="py-3 px-4 whitespace-nowrap">اسم الخادم</th>
-                    <th className="py-3 px-3 whitespace-nowrap">الفصل</th>
+                    <th className="sticky right-0 z-10 bg-slate-50 py-3 px-4 whitespace-nowrap border-l border-[#e2e8f0]">
+                      الخادم والفصل
+                    </th>
                     {matrixWeeks.map((wk) => (
                       <th
                         key={wk}
-                        className="py-3 px-2.5 text-center whitespace-nowrap tabular-nums"
+                        className="py-3 px-2.5 text-center whitespace-nowrap tabular-nums border-l border-slate-100"
                       >
-                        {formatArabicDayMonth(wk)}
+                        {formatFridayDayMonth(wk)}
                       </th>
                     ))}
                   </tr>
@@ -674,17 +698,17 @@ export function ReportsView({ onOpenServantProfile }: ReportsViewProps) {
                 <tbody className="divide-y divide-slate-100 text-xs">
                   {rows.map((r) => (
                     <tr key={r.servant.id} className="hover:bg-slate-50/70">
-                      <td className="py-3 px-4 font-bold text-[#1e293b] whitespace-nowrap">
+                      <td className="sticky right-0 z-10 bg-white py-3 px-4 whitespace-nowrap border-l border-[#e2e8f0]">
                         <button
                           type="button"
                           onClick={() => onOpenServantProfile(r.servant.id)}
-                          className="hover:text-[#0f766e] hover:underline underline-offset-4 cursor-pointer"
+                          className="font-bold text-[#1e293b] hover:text-[#0f766e] hover:underline underline-offset-4 block cursor-pointer"
                         >
                           {r.servant.name}
                         </button>
-                      </td>
-                      <td className="py-3 px-3 text-slate-500 whitespace-nowrap">
-                        {r.className.replace(/^فصل\s+/, '')}
+                        <span className="text-[11px] text-slate-500 block mt-0.5">
+                          {r.className.replace(/^فصل\s+/, '')}
+                        </span>
                       </td>
                       {matrixWeeks.map((wk) => {
                         const rec = recordsByKey.get(`${wk}_${r.servant.id}`);
@@ -692,63 +716,74 @@ export function ReportsView({ onOpenServantProfile }: ReportsViewProps) {
                           return (
                             <td
                               key={wk}
-                              className="py-3 px-2.5 text-center text-slate-300"
+                              className="py-3 px-2.5 text-center text-slate-300 border-l border-slate-100"
                             >
                               —
                             </td>
                           );
                         }
+                        const score = calculateWeeklyScore(rec);
+                        const tone = getWeeklyScoreTone(score);
+                        const litStatus = getLiturgyStatus(rec);
+                        const scoreCls =
+                          tone === 'high'
+                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                            : tone === 'mid'
+                              ? 'bg-amber-50 text-amber-800 border-amber-200'
+                              : 'bg-rose-50 text-rose-700 border-rose-200';
                         return (
-                          <td key={wk} className="py-2.5 px-2 text-center whitespace-nowrap">
-                            <div className="inline-flex items-center gap-1 font-bold text-[11px]">
+                          <td
+                            key={wk}
+                            className="py-2 px-2 text-center whitespace-nowrap border-l border-slate-100"
+                          >
+                            <div className="inline-flex flex-col items-center gap-1">
                               <span
-                                title={
-                                  rec.serviceStatus === 'present'
-                                    ? 'حضر الخدمة'
-                                    : rec.serviceStatus === 'excused'
-                                      ? 'اعتذر'
-                                      : 'غاب'
-                                }
-                                className={`w-6 h-6 rounded-md inline-flex items-center justify-center ${
-                                  rec.serviceStatus === 'present'
-                                    ? 'bg-emerald-100 text-emerald-800'
-                                    : rec.serviceStatus === 'excused'
-                                      ? 'bg-amber-100 text-amber-800'
+                                className={`w-full py-0.5 px-2 rounded-md border text-[11px] font-extrabold tabular-nums ${scoreCls}`}
+                              >
+                                {score}%
+                              </span>
+                              <div className="inline-flex items-center gap-0.5 font-bold text-[10px]">
+                                <span
+                                  className={`w-5 h-5 rounded inline-flex items-center justify-center ${
+                                    rec.serviceStatus === 'present'
+                                      ? 'bg-emerald-100 text-emerald-800'
+                                      : rec.serviceStatus === 'excused'
+                                        ? 'bg-amber-100 text-amber-800'
+                                        : 'bg-rose-100 text-rose-700'
+                                  }`}
+                                >
+                                  خ
+                                </span>
+                                <span
+                                  className={`w-5 h-5 rounded inline-flex items-center justify-center ${
+                                    litStatus === 'present'
+                                      ? 'bg-emerald-100 text-emerald-800'
+                                      : litStatus === 'excused'
+                                        ? 'bg-amber-100 text-amber-800'
+                                        : 'bg-rose-100 text-rose-700'
+                                  }`}
+                                >
+                                  ق
+                                </span>
+                                <span
+                                  className={`w-5 h-5 rounded inline-flex items-center justify-center ${
+                                    rec.lessonPrepared
+                                      ? 'bg-emerald-100 text-emerald-800'
                                       : 'bg-rose-100 text-rose-700'
-                                }`}
-                              >
-                                خ
-                              </span>
-                              <span
-                                title={rec.liturgyAttended ? 'حضر القداس' : 'لم يحضر القداس'}
-                                className={`w-6 h-6 rounded-md inline-flex items-center justify-center ${
-                                  rec.liturgyAttended
-                                    ? 'bg-emerald-100 text-emerald-800'
-                                    : 'bg-slate-100 text-slate-400'
-                                }`}
-                              >
-                                ق
-                              </span>
-                              <span
-                                title={rec.lessonPrepared ? 'تم التحضير' : 'لم يحضر الدرس'}
-                                className={`w-6 h-6 rounded-md inline-flex items-center justify-center ${
-                                  rec.lessonPrepared
-                                    ? 'bg-emerald-100 text-emerald-800'
-                                    : 'bg-slate-100 text-slate-400'
-                                }`}
-                              >
-                                ت
-                              </span>
-                              <span
-                                title={rec.visitationDone ? 'تم الافتقاد' : 'لم يفتقد'}
-                                className={`w-6 h-6 rounded-md inline-flex items-center justify-center ${
-                                  rec.visitationDone
-                                    ? 'bg-emerald-100 text-emerald-800'
-                                    : 'bg-rose-50 text-rose-400'
-                                }`}
-                              >
-                                ف
-                              </span>
+                                  }`}
+                                >
+                                  ت
+                                </span>
+                                <span
+                                  className={`w-5 h-5 rounded inline-flex items-center justify-center ${
+                                    rec.visitationDone
+                                      ? 'bg-emerald-100 text-emerald-800'
+                                      : 'bg-rose-100 text-rose-700'
+                                  }`}
+                                >
+                                  ف
+                                </span>
+                              </div>
                             </div>
                           </td>
                         );

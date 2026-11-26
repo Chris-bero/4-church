@@ -121,13 +121,21 @@ export function parseAndValidateBackupJson(rawText: string): FullBackupPayload {
           ? r.visitationDone
           : Array.isArray(r.visitedStudentIds) && r.visitedStudentIds.length > 0;
 
+      const rawLiturgy = String(r.liturgyStatus ?? '') as ServiceStatus;
+      const liturgyStatus: ServiceStatus = VALID_STATUSES.includes(rawLiturgy)
+        ? rawLiturgy
+        : Boolean(r.liturgyAttended)
+          ? 'present'
+          : 'absent';
+
       return {
         id: `${weekDate}_${servantId}`,
         weekDate,
         servantId,
         classId: validClassIds.has(classId) ? classId : (classes[0]?.id ?? ''),
         serviceStatus,
-        liturgyAttended: Boolean(r.liturgyAttended),
+        liturgyAttended: liturgyStatus === 'present',
+        liturgyStatus,
         lessonPrepared: Boolean(r.lessonPrepared),
         visitationDone,
         notes: String(r.notes ?? '').trim().slice(0, 1000),

@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   ClipboardCheck,
+  Grid3X3,
   Users,
   FileBarChart2,
   BookOpen,
@@ -34,6 +35,12 @@ const DAILY_NAV: Array<{
     label: 'المتابعة الأسبوعية',
     shortLabel: 'المتابعة',
     icon: ClipboardCheck,
+  },
+  {
+    id: 'matrix',
+    label: 'شبكة المتابعة الكلية',
+    shortLabel: 'الشبكة',
+    icon: Grid3X3,
   },
 ];
 
@@ -288,12 +295,12 @@ export function AppShell({
         </main>
       </div>
 
-      {/* Mobile Fixed Bottom Navigation Bar (3 Tabs, 64px, 44px+ hit targets) */}
+      {/* Mobile Fixed Bottom Navigation Bar (4 Tabs, 64px, 44px+ hit targets) */}
       <nav
         aria-label="التنقل السفلي"
         className="no-print lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#e2e8f0] pb-safe"
       >
-        <div className="grid grid-cols-3 h-16">
+        <div className="grid grid-cols-4 h-16">
           {ALL_NAV.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;

@@ -24,6 +24,7 @@ import {
   buildVisitationReminderMessage,
   buildWhatsAppUrl,
 } from '../utils/whatsapp';
+import { getLiturgyStatus } from '../utils/scoring';
 import { SmartAlertsBanner } from './SmartAlertsBanner';
 
 interface WeeklyCheckInViewProps {
@@ -95,7 +96,10 @@ export function WeeklyCheckInView({
     let recordedCount = 0;
     let presentCount = 0;
     let excusedCount = 0;
-    let liturgyCount = 0;
+    let absentCount = 0;
+    let liturgyPresentCount = 0;
+    let liturgyExcusedCount = 0;
+    let liturgyAbsentCount = 0;
     let lessonPrepCount = 0;
     let visitationDoneCount = 0;
 
@@ -104,8 +108,14 @@ export function WeeklyCheckInView({
       if (!rec) return;
       recordedCount += 1;
       if (rec.serviceStatus === 'present') presentCount += 1;
-      if (rec.serviceStatus === 'excused') excusedCount += 1;
-      if (rec.liturgyAttended) liturgyCount += 1;
+      else if (rec.serviceStatus === 'excused') excusedCount += 1;
+      else absentCount += 1;
+
+      const litStatus = getLiturgyStatus(rec);
+      if (litStatus === 'present') liturgyPresentCount += 1;
+      else if (litStatus === 'excused') liturgyExcusedCount += 1;
+      else liturgyAbsentCount += 1;
+
       if (rec.lessonPrepared) lessonPrepCount += 1;
       if (rec.visitationDone) visitationDoneCount += 1;
     });
@@ -116,7 +126,10 @@ export function WeeklyCheckInView({
       unrecordedCount: Math.max(0, total - recordedCount),
       presentCount,
       excusedCount,
-      liturgyCount,
+      absentCount,
+      liturgyPresentCount,
+      liturgyExcusedCount,
+      liturgyAbsentCount,
       lessonPrepCount,
       visitationDoneCount,
     };
@@ -126,8 +139,13 @@ export function WeeklyCheckInView({
     void saveWeeklyCheckIn({ weekDate, servant, serviceStatus: status });
   };
 
-  const handleToggleLiturgy = (servant: Servant, currentVal: boolean) => {
-    void saveWeeklyCheckIn({ weekDate, servant, liturgyAttended: !currentVal });
+  const handleLiturgyStatusChange = (servant: Servant, status: ServiceStatus) => {
+    void saveWeeklyCheckIn({
+      weekDate,
+      servant,
+      liturgyStatus: status,
+      liturgyAttended: status === 'present',
+    });
   };
 
   const handleToggleLessonPrep = (servant: Servant, currentVal: boolean) => {
@@ -202,25 +220,32 @@ export function WeeklyCheckInView({
       <div className="bg-white border border-[#e2e8f0] rounded-2xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-x-reverse divide-[#e2e8f0] overflow-hidden">
         <div className="p-4 sm:p-5">
           <p className="text-xs font-medium text-slate-500">حضور الخدمة</p>
-          <div className="mt-1.5 flex items-baseline gap-2">
+          <div className="mt-1.5 flex items-baseline gap-2 flex-wrap">
             <span className="text-2xl font-bold text-[#1e293b] tabular-nums">
               {summary.presentCount}
             </span>
             <span className="text-xs text-slate-400 tabular-nums">
               من {summary.total}
               {summary.excusedCount > 0 ? ` · ${summary.excusedCount} اعتذر` : ''}
+              {summary.absentCount > 0 ? ` · ${summary.absentCount} غاب` : ''}
             </span>
           </div>
         </div>
 
         <div className="p-4 sm:p-5">
           <p className="text-xs font-medium text-slate-500">حضور القداس</p>
-          <div className="mt-1.5 flex items-baseline gap-2">
+          <div className="mt-1.5 flex items-baseline gap-2 flex-wrap">
             <span className="text-2xl font-bold text-emerald-700 tabular-nums">
-              {summary.liturgyCount}
+              {summary.liturgyPresentCount}
             </span>
             <span className="text-xs text-slate-400 tabular-nums">
               من {summary.total}
+              {summary.liturgyExcusedCount > 0
+                ? ` · ${summary.liturgyExcusedCount} اعتذر`
+                : ''}
+              {summary.liturgyAbsentCount > 0
+                ? ` · ${summary.liturgyAbsentCount} غاب`
+                : ''}
             </span>
           </div>
         </div>
@@ -372,7 +397,7 @@ export function WeeklyCheckInView({
           {filteredServants.map((servant) => {
             const record = weekRecordsMap.get(servant.id);
             const serviceStatus = record?.serviceStatus;
-            const liturgyAttended = record?.liturgyAttended ?? false;
+            const liturgyStatus = record ? getLiturgyStatus(record) : undefined;
             const lessonPrepared = record?.lessonPrepared ?? false;
             const visitationDone = record?.visitationDone ?? false;
             const className = classMap.get(servant.classId) ?? 'رابعة ابتدائي';
@@ -384,10 +409,10 @@ export function WeeklyCheckInView({
             return (
               <article
                 key={servant.id}
-                className="bg-white border border-[#e2e8f0] rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 lg:gap-4 transition-colors hover:border-slate-300"
+                className="bg-white border border-[#e2e8f0] rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 xl:gap-4 transition-colors hover:border-slate-300"
               >
                 {/* Right Side (RTL): Servant Info + Quick WhatsApp & Profile Icons */}
-                <div className="flex items-center justify-between lg:justify-start gap-3 min-w-0 lg:flex-1">
+                <div className="flex items-center justify-between xl:justify-start gap-3 min-w-0 xl:flex-1">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <button
@@ -445,95 +470,137 @@ export function WeeklyCheckInView({
                   </div>
                 </div>
 
-                {/* Left Side (RTL): All 4 Weekly Controls — 2x2 Grid on Mobile, Single Horizontal Row on Desktop */}
-                <div className="grid grid-cols-2 gap-2 w-full lg:w-auto lg:flex lg:items-center lg:gap-2 lg:shrink-0">
-                  {/* 1. حضور الخدمة: 3-state pill (حضر / اعتذر / غاب) */}
-                  <div
-                    role="group"
-                    aria-label={`حضور خدمة ${servant.name}`}
-                    className="grid grid-cols-3 gap-0.5 p-1 bg-slate-100 rounded-xl min-h-[44px] lg:w-[186px] shrink-0"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => handleStatusChange(servant, 'present')}
-                      className={`min-h-[36px] px-1 sm:px-2 rounded-lg text-[11px] sm:text-xs font-bold inline-flex items-center justify-center transition-colors whitespace-nowrap cursor-pointer ${
-                        serviceStatus === 'present'
-                          ? 'bg-emerald-600 text-white shadow-xs'
-                          : 'text-slate-600 hover:bg-white/80 hover:text-[#1e293b]'
-                      }`}
+                {/* Left Side (RTL): All 4 Weekly Controls — 3-State Service + 3-State Liturgy + Lesson Prep + Visitation */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:flex xl:items-center gap-2 w-full xl:w-auto xl:shrink-0">
+                  {/* 1. حضور الخدمة: 3-state (حضر / اعتذر / غاب) */}
+                  <div className="flex items-center gap-1.5 bg-slate-100/90 border border-slate-200/70 rounded-xl p-1 min-h-[44px]">
+                    <span className="text-[11px] font-bold text-slate-600 px-1.5 whitespace-nowrap shrink-0">
+                      الخدمة
+                    </span>
+                    <div
+                      role="group"
+                      aria-label={`حضور خدمة ${servant.name}`}
+                      className="grid grid-cols-3 gap-0.5 flex-1 xl:w-[152px]"
                     >
-                      حضر
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => handleStatusChange(servant, 'present')}
+                        className={`min-h-[36px] px-1.5 rounded-lg text-[11px] font-bold inline-flex items-center justify-center transition-colors whitespace-nowrap cursor-pointer ${
+                          serviceStatus === 'present'
+                            ? 'bg-emerald-600 text-white shadow-xs'
+                            : 'text-slate-600 hover:bg-white/80 hover:text-[#1e293b]'
+                        }`}
+                      >
+                        حضر
+                      </button>
 
-                    <button
-                      type="button"
-                      onClick={() => handleStatusChange(servant, 'excused')}
-                      className={`min-h-[36px] px-1 sm:px-2 rounded-lg text-[11px] sm:text-xs font-bold inline-flex items-center justify-center transition-colors whitespace-nowrap cursor-pointer ${
-                        serviceStatus === 'excused'
-                          ? 'bg-amber-600 text-white shadow-xs'
-                          : 'text-slate-600 hover:bg-white/80 hover:text-[#1e293b]'
-                      }`}
-                    >
-                      اعتذر
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => handleStatusChange(servant, 'excused')}
+                        className={`min-h-[36px] px-1.5 rounded-lg text-[11px] font-bold inline-flex items-center justify-center transition-colors whitespace-nowrap cursor-pointer ${
+                          serviceStatus === 'excused'
+                            ? 'bg-amber-600 text-white shadow-xs'
+                            : 'text-slate-600 hover:bg-white/80 hover:text-[#1e293b]'
+                        }`}
+                      >
+                        اعتذر
+                      </button>
 
-                    <button
-                      type="button"
-                      onClick={() => handleStatusChange(servant, 'absent')}
-                      className={`min-h-[36px] px-1 sm:px-2 rounded-lg text-[11px] sm:text-xs font-bold inline-flex items-center justify-center transition-colors whitespace-nowrap cursor-pointer ${
-                        serviceStatus === 'absent'
-                          ? 'bg-rose-600 text-white shadow-xs'
-                          : 'text-slate-600 hover:bg-white/80 hover:text-[#1e293b]'
-                      }`}
-                    >
-                      غاب
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => handleStatusChange(servant, 'absent')}
+                        className={`min-h-[36px] px-1.5 rounded-lg text-[11px] font-bold inline-flex items-center justify-center transition-colors whitespace-nowrap cursor-pointer ${
+                          serviceStatus === 'absent'
+                            ? 'bg-rose-600 text-white shadow-xs'
+                            : 'text-slate-600 hover:bg-white/80 hover:text-[#1e293b]'
+                        }`}
+                      >
+                        غاب
+                      </button>
+                    </div>
                   </div>
 
-                  {/* 2. القداس: Toggle button (حضر القداس green / لم يحضر neutral) */}
-                  <button
-                    type="button"
-                    onClick={() => handleToggleLiturgy(servant, liturgyAttended)}
-                    aria-pressed={liturgyAttended}
-                    className={`min-h-[44px] px-2.5 sm:px-3 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer lg:min-w-[116px] ${
-                      liturgyAttended
-                        ? 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100/80'
-                        : 'bg-white border-[#e2e8f0] text-slate-600 hover:bg-slate-50'
-                    }`}
-                  >
-                    <Church className="w-3.5 h-3.5 shrink-0" />
-                    <span>{liturgyAttended ? 'حضر القداس' : 'لم يحضر'}</span>
-                  </button>
+                  {/* 2. حضور القداس: 3-state (حضر / اعتذر / غاب) */}
+                  <div className="flex items-center gap-1.5 bg-slate-100/90 border border-slate-200/70 rounded-xl p-1 min-h-[44px]">
+                    <span className="text-[11px] font-bold text-slate-600 px-1.5 inline-flex items-center gap-1 whitespace-nowrap shrink-0">
+                      <Church className="w-3 h-3 text-[#0f766e] shrink-0" />
+                      <span>القداس</span>
+                    </span>
+                    <div
+                      role="group"
+                      aria-label={`حضور قداس ${servant.name}`}
+                      className="grid grid-cols-3 gap-0.5 flex-1 xl:w-[152px]"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => handleLiturgyStatusChange(servant, 'present')}
+                        className={`min-h-[36px] px-1.5 rounded-lg text-[11px] font-bold inline-flex items-center justify-center transition-colors whitespace-nowrap cursor-pointer ${
+                          liturgyStatus === 'present'
+                            ? 'bg-emerald-600 text-white shadow-xs'
+                            : 'text-slate-600 hover:bg-white/80 hover:text-[#1e293b]'
+                        }`}
+                      >
+                        حضر
+                      </button>
 
-                  {/* 3. تحضير الدرس: Toggle button (تم التحضير green / لم يحضر neutral) */}
-                  <button
-                    type="button"
-                    onClick={() => handleToggleLessonPrep(servant, lessonPrepared)}
-                    aria-pressed={lessonPrepared}
-                    className={`min-h-[44px] px-2.5 sm:px-3 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer lg:min-w-[116px] ${
-                      lessonPrepared
-                        ? 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100/80'
-                        : 'bg-white border-[#e2e8f0] text-slate-600 hover:bg-slate-50'
-                    }`}
-                  >
-                    <BookOpenCheck className="w-3.5 h-3.5 shrink-0" />
-                    <span>{lessonPrepared ? 'تم التحضير' : 'لم يحضر'}</span>
-                  </button>
+                      <button
+                        type="button"
+                        onClick={() => handleLiturgyStatusChange(servant, 'excused')}
+                        className={`min-h-[36px] px-1.5 rounded-lg text-[11px] font-bold inline-flex items-center justify-center transition-colors whitespace-nowrap cursor-pointer ${
+                          liturgyStatus === 'excused'
+                            ? 'bg-amber-600 text-white shadow-xs'
+                            : 'text-slate-600 hover:bg-white/80 hover:text-[#1e293b]'
+                        }`}
+                      >
+                        اعتذر
+                      </button>
 
-                  {/* 4. الافتقاد: Toggle button (تم الافتقاد green / لم يفتقد neutral) */}
-                  <button
-                    type="button"
-                    onClick={() => handleToggleVisitation(servant, visitationDone)}
-                    aria-pressed={visitationDone}
-                    className={`min-h-[44px] px-2.5 sm:px-3 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer lg:min-w-[116px] ${
-                      visitationDone
-                        ? 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100/80'
-                        : 'bg-white border-[#e2e8f0] text-slate-600 hover:bg-slate-50'
-                    }`}
-                  >
-                    <HeartHandshake className="w-3.5 h-3.5 shrink-0" />
-                    <span>{visitationDone ? 'تم الافتقاد' : 'لم يفتقد'}</span>
-                  </button>
+                      <button
+                        type="button"
+                        onClick={() => handleLiturgyStatusChange(servant, 'absent')}
+                        className={`min-h-[36px] px-1.5 rounded-lg text-[11px] font-bold inline-flex items-center justify-center transition-colors whitespace-nowrap cursor-pointer ${
+                          liturgyStatus === 'absent'
+                            ? 'bg-rose-600 text-white shadow-xs'
+                            : 'text-slate-600 hover:bg-white/80 hover:text-[#1e293b]'
+                        }`}
+                      >
+                        غاب
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* 3 & 4. التحضير والافتقاد */}
+                  <div className="grid grid-cols-2 gap-2 sm:col-span-2 xl:flex xl:items-center xl:gap-2">
+                    {/* 3. تحضير الدرس: Toggle button (تم التحضير green / لم يحضر neutral) */}
+                    <button
+                      type="button"
+                      onClick={() => handleToggleLessonPrep(servant, lessonPrepared)}
+                      aria-pressed={lessonPrepared}
+                      className={`min-h-[44px] px-2.5 sm:px-3 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer xl:min-w-[108px] ${
+                        lessonPrepared
+                          ? 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100/80'
+                          : 'bg-white border-[#e2e8f0] text-slate-600 hover:bg-slate-50'
+                      }`}
+                    >
+                      <BookOpenCheck className="w-3.5 h-3.5 shrink-0" />
+                      <span>{lessonPrepared ? 'تم التحضير' : 'لم يحضر'}</span>
+                    </button>
+
+                    {/* 4. الافتقاد: Toggle button (تم الافتقاد green / لم يفتقد neutral) */}
+                    <button
+                      type="button"
+                      onClick={() => handleToggleVisitation(servant, visitationDone)}
+                      aria-pressed={visitationDone}
+                      className={`min-h-[44px] px-2.5 sm:px-3 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer xl:min-w-[108px] ${
+                        visitationDone
+                          ? 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100/80'
+                          : 'bg-white border-[#e2e8f0] text-slate-600 hover:bg-slate-50'
+                      }`}
+                    >
+                      <HeartHandshake className="w-3.5 h-3.5 shrink-0" />
+                      <span>{visitationDone ? 'تم الافتقاد' : 'لم يفتقد'}</span>
+                    </button>
+                  </div>
                 </div>
               </article>
             );

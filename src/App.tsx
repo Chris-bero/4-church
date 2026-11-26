@@ -4,6 +4,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { LoginView } from './components/LoginView';
 import { AppShell } from './components/AppShell';
 import { WeeklyCheckInView } from './components/WeeklyCheckInView';
+import { ServantsMatrixView } from './components/ServantsMatrixView';
 import { DirectoryView } from './components/DirectoryView';
 import { ReportsView } from './components/ReportsView';
 import { ServantProfileDrawer } from './components/ServantProfileDrawer';
@@ -42,6 +43,12 @@ function MainApp() {
         >
           {activeTab === 'weekly' && (
             <WeeklyCheckInView
+              onGoToDirectory={() => setActiveTab('directory')}
+              onOpenServantProfile={setSelectedServantId}
+            />
+          )}
+          {activeTab === 'matrix' && (
+            <ServantsMatrixView
               onGoToDirectory={() => setActiveTab('directory')}
               onOpenServantProfile={setSelectedServantId}
             />
