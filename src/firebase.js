@@ -8,7 +8,7 @@ import {
 } from 'firebase/firestore';
 
 export const firebaseConfig = {
-  apiKey: "AIzaSyDVUp3M1FkVhgRx8ndT6gmuZNEI64qnFMc",
+  apiKey: "AIzaSyDVUp3M1FKvhgRx8ndT6gmuZNEI64QnFMc",
   authDomain: "grade4-service.firebaseapp.com",
   projectId: "grade4-service",
   storageBucket: "grade4-service.firebasestorage.app",
