@@ -55,6 +55,10 @@ export function LoginView({ onOpenGuide }: LoginViewProps) {
         code === 'auth/user-not-found'
       ) {
         setErrorMsg('البريد الإلكتروني أو كلمة المرور غير صحيحة.');
+      } else if (code.includes('api-key-not-valid')) {
+        setErrorMsg(
+          'مفتاح Firebase API المستخدم غير مقبول من خوادم Google (API_KEY_INVALID). يرجى نسخ Web API Key الصحيح من Firebase Console > Project Settings لمشروع grade4-service والتأكد من عدم تقييده.'
+        );
       } else if (code === 'auth/operation-not-allowed') {
         setErrorMsg(
           'تسجيل الدخول بالبريد الإلكتروني غير مفعّل بعد في Firebase Console. افتح دليل الإعداد لتفعيله في ثوانٍ.'

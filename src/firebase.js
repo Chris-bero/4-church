@@ -32,11 +32,11 @@ export const db = getFirestore(app);
 
 export let isOfflinePersistenceActive = false;
 
-const persistenceReady = enableIndexedDbPersistence(db)
-  .then(() => {
+const persistenceReady = (async () => {
+  try {
+    await enableIndexedDbPersistence(db);
     isOfflinePersistenceActive = true;
-  })
-  .catch((err) => {
+  } catch (err) {
     const code = err?.code;
     if (code === 'failed-precondition') {
       console.warn(
@@ -50,7 +50,8 @@ const persistenceReady = enableIndexedDbPersistence(db)
       console.warn('Firestore offline persistence warning:', err);
     }
     isOfflinePersistenceActive = false;
-  });
+  }
+})();
 
 export const OperationType = Object.freeze({
   CREATE: 'create',
