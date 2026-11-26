@@ -159,11 +159,11 @@ export function DirectoryView({ onOpenServantProfile }: DirectoryViewProps) {
       </div>
 
       {/* Sub-Tabs Navigation */}
-      <div className="inline-flex flex-wrap gap-1.5 p-1 bg-slate-200/70 rounded-2xl">
+      <div className="grid grid-cols-2 sm:inline-flex gap-1.5 p-1 bg-slate-200/70 rounded-2xl w-full sm:w-auto">
         <button
           type="button"
           onClick={() => setSubTab('classes')}
-          className={`min-h-[44px] px-4 rounded-xl text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer ${
+          className={`min-h-[44px] px-4 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap cursor-pointer ${
             subTab === 'classes'
               ? 'bg-white text-[#1e293b] shadow-xs'
               : 'text-slate-600 hover:text-[#1e293b]'
@@ -176,7 +176,7 @@ export function DirectoryView({ onOpenServantProfile }: DirectoryViewProps) {
         <button
           type="button"
           onClick={() => setSubTab('servants')}
-          className={`min-h-[44px] px-4 rounded-xl text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer ${
+          className={`min-h-[44px] px-4 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap cursor-pointer ${
             subTab === 'servants'
               ? 'bg-white text-[#1e293b] shadow-xs'
               : 'text-slate-600 hover:text-[#1e293b]'
@@ -622,38 +622,46 @@ export function DirectoryView({ onOpenServantProfile }: DirectoryViewProps) {
         </div>
       )}
 
-      {/* Safe Delete Confirmation Modal */}
+      {/* Safe Delete Confirmation Modal (Bottom Sheet on Mobile) */}
       {confirmDelete && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setConfirmDelete(null);
+          }}
         >
-          <div className="bg-white w-full max-w-sm rounded-2xl border border-[#e2e8f0] p-6 space-y-4">
-            <h3 className="text-base font-bold text-[#1e293b]">تأكيد الحذف</h3>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              هل تريد حذف <strong>«{confirmDelete.label}»</strong>؟ لا يمكن التراجع عن هذا الإجراء.
-            </p>
-            {confirmDelete.warning && (
-              <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">
-                {confirmDelete.warning}
+          <div className="bg-white w-full sm:max-w-sm max-h-[90dvh] rounded-t-3xl sm:rounded-2xl border border-[#e2e8f0] overflow-y-auto touch-scroll-y shadow-2xl">
+            <div className="sm:hidden pt-2.5 pb-0.5 flex justify-center">
+              <span className="w-10 h-1.5 rounded-full bg-slate-300" aria-hidden="true" />
+            </div>
+            <div className="p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-4">
+              <h3 className="text-base font-bold text-[#1e293b]">تأكيد الحذف</h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                هل تريد حذف <strong>«{confirmDelete.label}»</strong>؟ لا يمكن التراجع عن هذا الإجراء.
               </p>
-            )}
-            <div className="flex items-center justify-end gap-2.5 pt-2">
-              <button
-                type="button"
-                onClick={() => setConfirmDelete(null)}
-                className="min-h-[44px] px-4 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 cursor-pointer"
-              >
-                إلغاء
-              </button>
-              <button
-                type="button"
-                onClick={() => void executeConfirmedDelete()}
-                className="min-h-[44px] px-5 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 cursor-pointer"
-              >
-                تأكيد الحذف
-              </button>
+              {confirmDelete.warning && (
+                <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">
+                  {confirmDelete.warning}
+                </p>
+              )}
+              <div className="flex items-center justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(null)}
+                  className="min-h-[44px] px-4 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 cursor-pointer"
+                >
+                  إلغاء
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void executeConfirmedDelete()}
+                  className="min-h-[44px] px-5 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 cursor-pointer"
+                >
+                  تأكيد الحذف
+                </button>
+              </div>
             </div>
           </div>
         </div>

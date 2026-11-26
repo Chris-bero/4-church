@@ -102,7 +102,7 @@ export function ServantProfileDrawer({
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex justify-end"
+      className="no-print fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-end sm:items-stretch sm:justify-end"
       role="dialog"
       aria-modal="true"
       aria-labelledby="servant-drawer-title"
@@ -110,14 +110,19 @@ export function ServantProfileDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      {/* Slide-Over Panel */}
-      <div className="bg-white w-full max-w-lg h-full border-r border-[#e2e8f0] flex flex-col overflow-hidden shadow-2xl">
+      {/* Mobile Bottom Sheet / Desktop Slide-Over Panel */}
+      <div className="bg-white w-full sm:max-w-lg h-[92dvh] sm:h-full rounded-t-3xl sm:rounded-none sm:border-r border-[#e2e8f0] flex flex-col overflow-hidden shadow-2xl">
+        {/* Mobile Drag Handle */}
+        <div className="sm:hidden bg-[#f8fafc] pt-2.5 pb-0.5 flex justify-center shrink-0">
+          <span className="w-10 h-1.5 rounded-full bg-slate-300" aria-hidden="true" />
+        </div>
+
         {/* Drawer Header */}
-        <div className="px-6 py-5 border-b border-[#e2e8f0] flex items-start justify-between gap-4 bg-[#f8fafc]">
+        <div className="px-5 sm:px-6 py-4 sm:py-5 border-b border-[#e2e8f0] flex items-start justify-between gap-4 bg-[#f8fafc] shrink-0">
           <div className="min-w-0">
             <h2
               id="servant-drawer-title"
-              className="text-xl font-bold text-[#1e293b] truncate"
+              className="text-lg sm:text-xl font-bold text-[#1e293b] truncate"
             >
               {servant.name}
             </h2>
@@ -145,8 +150,8 @@ export function ServantProfileDrawer({
           </button>
         </div>
 
-        {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        {/* Scrollable Content with Safe-Area Bottom Padding */}
+        <div className="flex-1 overflow-y-auto touch-scroll-y p-5 sm:p-6 pb-[calc(1.75rem+env(safe-area-inset-bottom,0px))] space-y-6">
           {/* Direct Contact Actions */}
           {servant.phone ? (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">

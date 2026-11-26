@@ -313,31 +313,31 @@ export function ReportsView({ onOpenServantProfile }: ReportsViewProps) {
 
       {/* Report Mode Switcher + Backup Actions Bar */}
       <div className="no-print flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="inline-flex flex-wrap gap-1.5 p-1 bg-slate-200/70 rounded-2xl w-fit">
+        <div className="grid grid-cols-2 sm:inline-flex gap-1.5 p-1 bg-slate-200/70 rounded-2xl w-full sm:w-fit">
           <button
             type="button"
             onClick={() => setReportType('commitment')}
-            className={`min-h-[44px] px-4 rounded-xl text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer ${
+            className={`min-h-[44px] px-2.5 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 sm:gap-2 transition-colors whitespace-nowrap cursor-pointer ${
               reportType === 'commitment'
                 ? 'bg-white text-[#1e293b] shadow-xs'
                 : 'text-slate-600 hover:text-[#1e293b]'
             }`}
           >
             <ClipboardList className="w-4 h-4 shrink-0" />
-            <span>ملخص التزام الخدام</span>
+            <span className="truncate">ملخص التزام الخدام</span>
           </button>
 
           <button
             type="button"
             onClick={() => setReportType('matrix')}
-            className={`min-h-[44px] px-4 rounded-xl text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer ${
+            className={`min-h-[44px] px-2.5 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 sm:gap-2 transition-colors whitespace-nowrap cursor-pointer ${
               reportType === 'matrix'
                 ? 'bg-white text-[#1e293b] shadow-xs'
                 : 'text-slate-600 hover:text-[#1e293b]'
             }`}
           >
             <Grid3X3 className="w-4 h-4 shrink-0" />
-            <span>مصفوفة الأسابيع (خ/ق/ت/ف)</span>
+            <span className="truncate">مصفوفة الأسابيع</span>
           </button>
         </div>
 
@@ -383,7 +383,7 @@ export function ReportsView({ onOpenServantProfile }: ReportsViewProps) {
       {/* Filters Panel (Hidden in Print) */}
       <div className="no-print bg-white border border-[#e2e8f0] rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex flex-wrap gap-1.5 p-1 bg-slate-100 rounded-xl">
+          <div className="grid grid-cols-2 sm:inline-flex gap-1.5 p-1 bg-slate-100 rounded-xl w-full sm:w-auto">
             {(
               [
                 { id: 'this_month', label: 'هذا الشهر' },
@@ -396,7 +396,7 @@ export function ReportsView({ onOpenServantProfile }: ReportsViewProps) {
                 key={item.id}
                 type="button"
                 onClick={() => applyPreset(item.id)}
-                className={`min-h-[40px] px-3.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                className={`min-h-[44px] sm:min-h-[40px] px-3 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                   preset === item.id
                     ? 'bg-white text-[#1e293b] shadow-xs'
                     : 'text-slate-600 hover:text-[#1e293b]'
@@ -547,37 +547,39 @@ export function ReportsView({ onOpenServantProfile }: ReportsViewProps) {
               لا توجد بيانات خدام لعرضها في هذا النطاق.
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="w-full max-w-full overflow-x-auto touch-scroll-x">
               <table className="w-full text-right border-collapse">
                 <thead>
                   <tr className="border-b border-[#e2e8f0] bg-slate-50 text-xs font-bold text-slate-600">
-                    <th className="py-3.5 px-4">اسم الخادم</th>
-                    <th className="py-3.5 px-4">الفصل</th>
-                    <th className="py-3.5 px-3 text-center">الأسابيع</th>
-                    <th className="py-3.5 px-4 text-center">حضور الخدمة</th>
-                    <th className="py-3.5 px-4 text-center">حضور القداس</th>
-                    <th className="py-3.5 px-4 text-center">تحضير الدرس</th>
-                    <th className="py-3.5 px-4 text-center">نسبة الافتقاد</th>
+                    <th className="sticky right-0 z-20 bg-slate-50 py-3 px-3 sm:py-3.5 sm:px-4 whitespace-nowrap border-l border-[#e2e8f0] shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.06)]">
+                      اسم الخادم
+                    </th>
+                    <th className="py-3 px-3 sm:py-3.5 sm:px-4 whitespace-nowrap">الفصل</th>
+                    <th className="py-3 px-2.5 sm:py-3.5 sm:px-3 text-center whitespace-nowrap">الأسابيع</th>
+                    <th className="py-3 px-3 sm:py-3.5 sm:px-4 text-center whitespace-nowrap">حضور الخدمة</th>
+                    <th className="py-3 px-3 sm:py-3.5 sm:px-4 text-center whitespace-nowrap">حضور القداس</th>
+                    <th className="py-3 px-3 sm:py-3.5 sm:px-4 text-center whitespace-nowrap">تحضير الدرس</th>
+                    <th className="py-3 px-3 sm:py-3.5 sm:px-4 text-center whitespace-nowrap">نسبة الافتقاد</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-sm">
+                <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
                   {rows.map((r) => (
-                    <tr key={r.servant.id} className="hover:bg-slate-50/70">
-                      <td className="py-3.5 px-4 font-bold text-[#1e293b] whitespace-nowrap">
+                    <tr key={r.servant.id} className="group hover:bg-slate-50/70">
+                      <td className="sticky right-0 z-10 bg-white group-hover:bg-slate-50 py-3 px-3 sm:py-3.5 sm:px-4 font-bold text-[#1e293b] whitespace-nowrap border-l border-[#e2e8f0] shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.06)]">
                         <button
                           type="button"
                           onClick={() => onOpenServantProfile(r.servant.id)}
-                          className="hover:text-[#0f766e] hover:underline underline-offset-4 cursor-pointer"
+                          className="hover:text-[#0f766e] hover:underline underline-offset-4 truncate max-w-[125px] sm:max-w-none block cursor-pointer"
                         >
                           {r.servant.name}
                         </button>
                         {!r.servant.active && (
-                          <span className="text-[11px] font-normal text-slate-400 mr-1.5">
+                          <span className="text-[11px] font-normal text-slate-400">
                             (غير نشط)
                           </span>
                         )}
                       </td>
-                      <td className="py-3.5 px-4 text-slate-600 whitespace-nowrap">
+                      <td className="py-3 px-3 sm:py-3.5 sm:px-4 text-slate-600 whitespace-nowrap">
                         {r.className}
                       </td>
                       <td className="py-3.5 px-3 text-center font-semibold text-slate-700 tabular-nums">
@@ -678,17 +680,17 @@ export function ReportsView({ onOpenServantProfile }: ReportsViewProps) {
               لا توجد سجلات أسبوعية في هذا النطاق الزمني.
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="w-full max-w-full overflow-x-auto touch-scroll-x">
               <table className="w-full text-right border-collapse">
                 <thead>
                   <tr className="border-b border-[#e2e8f0] bg-slate-50 text-xs font-bold text-slate-600">
-                    <th className="sticky right-0 z-10 bg-slate-50 py-3 px-4 whitespace-nowrap border-l border-[#e2e8f0]">
+                    <th className="sticky right-0 z-20 bg-slate-50 py-2.5 px-2.5 sm:py-3 sm:px-4 min-w-[124px] sm:min-w-[175px] whitespace-nowrap border-l border-[#e2e8f0] shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.08)]">
                       الخادم والفصل
                     </th>
                     {matrixWeeks.map((wk) => (
                       <th
                         key={wk}
-                        className="py-3 px-2.5 text-center whitespace-nowrap tabular-nums border-l border-slate-100"
+                        className="py-2.5 px-1.5 sm:py-3 sm:px-2.5 text-center whitespace-nowrap tabular-nums border-l border-slate-100"
                       >
                         {formatFridayDayMonth(wk)}
                       </th>
@@ -697,16 +699,16 @@ export function ReportsView({ onOpenServantProfile }: ReportsViewProps) {
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-xs">
                   {rows.map((r) => (
-                    <tr key={r.servant.id} className="hover:bg-slate-50/70">
-                      <td className="sticky right-0 z-10 bg-white py-3 px-4 whitespace-nowrap border-l border-[#e2e8f0]">
+                    <tr key={r.servant.id} className="group hover:bg-slate-50/70">
+                      <td className="sticky right-0 z-10 bg-white group-hover:bg-slate-50 py-2.5 px-2.5 sm:py-3 sm:px-4 whitespace-nowrap border-l border-[#e2e8f0] shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.08)]">
                         <button
                           type="button"
                           onClick={() => onOpenServantProfile(r.servant.id)}
-                          className="font-bold text-[#1e293b] hover:text-[#0f766e] hover:underline underline-offset-4 block cursor-pointer"
+                          className="font-bold text-[#1e293b] hover:text-[#0f766e] hover:underline underline-offset-4 truncate max-w-[116px] sm:max-w-[165px] block cursor-pointer"
                         >
                           {r.servant.name}
                         </button>
-                        <span className="text-[11px] text-slate-500 block mt-0.5">
+                        <span className="text-[10px] sm:text-[11px] text-slate-500 block mt-0.5 truncate max-w-[116px] sm:max-w-none">
                           {r.className.replace(/^فصل\s+/, '')}
                         </span>
                       </td>
@@ -803,58 +805,68 @@ export function ReportsView({ onOpenServantProfile }: ReportsViewProps) {
         <span>ملاحظات الاجتماع: _______________________________</span>
       </div>
 
-      {/* Confirm JSON Backup Restore Modal */}
+      {/* Confirm JSON Backup Restore Modal (Bottom Sheet on Mobile) */}
       {pendingRestore && (
         <div
-          className="no-print fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+          className="no-print fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="restore-backup-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !restoring) {
+              setPendingRestore(null);
+            }
+          }}
         >
-          <div className="bg-white w-full max-w-md rounded-2xl border border-[#e2e8f0] p-6 space-y-4">
-            <h3 id="restore-backup-title" className="text-base font-bold text-[#1e293b]">
-              تأكيد استعادة النسخة الاحتياطية
-            </h3>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              تم التحقق من ملف النسخة الاحتياطية بنجاح. سيتم استيراد السجلات التالية:
-            </p>
-            <div className="grid grid-cols-3 gap-2.5 text-xs bg-slate-50 border border-[#e2e8f0] rounded-xl p-4 tabular-nums text-center">
-              <div>
-                <div className="text-slate-500">الفصول</div>
-                <strong className="text-base text-[#1e293b]">
-                  {pendingRestore.classes.length}
-                </strong>
-              </div>
-              <div>
-                <div className="text-slate-500">الخدام</div>
-                <strong className="text-base text-[#1e293b]">
-                  {pendingRestore.servants.length}
-                </strong>
-              </div>
-              <div>
-                <div className="text-slate-500">السجلات</div>
-                <strong className="text-base text-[#1e293b]">
-                  {pendingRestore.weeklyRecords.length}
-                </strong>
-              </div>
+          <div className="bg-white w-full sm:max-w-md max-h-[90dvh] rounded-t-3xl sm:rounded-2xl border border-[#e2e8f0] flex flex-col overflow-hidden shadow-2xl">
+            <div className="sm:hidden pt-2.5 pb-0.5 flex justify-center shrink-0">
+              <span className="w-10 h-1.5 rounded-full bg-slate-300" aria-hidden="true" />
             </div>
-            <div className="flex items-center justify-end gap-2.5 pt-2">
-              <button
-                type="button"
-                disabled={restoring}
-                onClick={() => setPendingRestore(null)}
-                className="min-h-[44px] px-4 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 cursor-pointer"
-              >
-                إلغاء
-              </button>
-              <button
-                type="button"
-                disabled={restoring}
-                onClick={() => void handleConfirmRestore()}
-                className="min-h-[44px] px-5 rounded-xl bg-[#0f766e] text-white text-sm font-semibold hover:bg-teal-800 disabled:opacity-50 cursor-pointer"
-              >
-                {restoring ? 'جارٍ الاستعادة...' : 'تأكيد الاستعادة'}
-              </button>
+            <div className="p-5 sm:p-6 overflow-y-auto touch-scroll-y space-y-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6">
+              <h3 id="restore-backup-title" className="text-base font-bold text-[#1e293b]">
+                تأكيد استعادة النسخة الاحتياطية
+              </h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                تم التحقق من ملف النسخة الاحتياطية بنجاح. سيتم استيراد السجلات التالية:
+              </p>
+              <div className="grid grid-cols-3 gap-2.5 text-xs bg-slate-50 border border-[#e2e8f0] rounded-xl p-4 tabular-nums text-center">
+                <div>
+                  <div className="text-slate-500">الفصول</div>
+                  <strong className="text-base text-[#1e293b]">
+                    {pendingRestore.classes.length}
+                  </strong>
+                </div>
+                <div>
+                  <div className="text-slate-500">الخدام</div>
+                  <strong className="text-base text-[#1e293b]">
+                    {pendingRestore.servants.length}
+                  </strong>
+                </div>
+                <div>
+                  <div className="text-slate-500">السجلات</div>
+                  <strong className="text-base text-[#1e293b]">
+                    {pendingRestore.weeklyRecords.length}
+                  </strong>
+                </div>
+              </div>
+              <div className="flex items-center justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  disabled={restoring}
+                  onClick={() => setPendingRestore(null)}
+                  className="min-h-[44px] px-4 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 cursor-pointer"
+                >
+                  إلغاء
+                </button>
+                <button
+                  type="button"
+                  disabled={restoring}
+                  onClick={() => void handleConfirmRestore()}
+                  className="min-h-[44px] px-5 rounded-xl bg-[#0f766e] text-white text-sm font-semibold hover:bg-teal-800 disabled:opacity-50 cursor-pointer"
+                >
+                  {restoring ? 'جارٍ الاستعادة...' : 'تأكيد الاستعادة'}
+                </button>
+              </div>
             </div>
           </div>
         </div>

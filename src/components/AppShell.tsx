@@ -182,40 +182,42 @@ export function AppShell({
         </div>
       </aside>
 
-      {/* Mobile Compact Sticky Header (56px) */}
-      <header className="no-print lg:hidden sticky top-0 z-30 h-14 bg-white/95 backdrop-blur-md border-b border-[#e2e8f0] px-4 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-[#0f766e] text-white flex items-center justify-center shrink-0">
-            <BookOpen className="w-4 h-4" />
-          </div>
-          <span className="text-base font-bold text-[#1e293b] truncate">
-            {currentNav.label}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-1 shrink-0">
-          {!isOnline && (
-            <span
-              title="وضع عدم الاتصال"
-              className="min-h-[44px] min-w-[36px] inline-flex items-center justify-center text-amber-700"
-            >
-              <WifiOff className="w-4 h-4" />
+      {/* Mobile Compact Fixed Header with iPhone Notch Safe-Area */}
+      <header className="no-print lg:hidden fixed top-0 left-0 right-0 z-30 pt-safe bg-white/95 backdrop-blur-md border-b border-[#e2e8f0]">
+        <div className="h-14 px-3.5 sm:px-4 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-[#0f766e] text-white flex items-center justify-center shrink-0">
+              <BookOpen className="w-4 h-4" />
+            </div>
+            <span className="text-[15px] font-bold text-[#1e293b] truncate">
+              {currentNav.label}
             </span>
-          )}
-          <PWAInstallButton compact />
-          <button
-            type="button"
-            onClick={() => void logout()}
-            aria-label="تسجيل الخروج"
-            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-slate-600 hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
-          >
-            <LogOut className="w-5 h-5" />
-          </button>
+          </div>
+
+          <div className="flex items-center gap-1 shrink-0">
+            {!isOnline && (
+              <span
+                title="وضع عدم الاتصال"
+                className="min-h-[44px] min-w-[36px] inline-flex items-center justify-center text-amber-700"
+              >
+                <WifiOff className="w-4 h-4" />
+              </span>
+            )}
+            <PWAInstallButton compact />
+            <button
+              type="button"
+              onClick={() => void logout()}
+              aria-label="تسجيل الخروج"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-slate-600 hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
+            >
+              <LogOut className="w-5 h-5" />
+            </button>
+          </div>
         </div>
       </header>
 
       {/* Main Content Area */}
-      <div className="flex-1 lg:pr-64 flex flex-col min-w-0">
+      <div className="flex-1 lg:pr-64 flex flex-col min-w-0 w-full max-w-full pt-[calc(3.5rem+env(safe-area-inset-top,0px))] lg:pt-0">
         {/* Desktop Executive Top Header Bar */}
         <header className="no-print hidden lg:flex sticky top-0 z-20 h-16 bg-white/95 backdrop-blur-md border-b border-[#e2e8f0] px-8 items-center justify-between gap-6">
           <div className="flex items-center gap-3 min-w-0">
@@ -288,14 +290,14 @@ export function AppShell({
           </div>
         )}
 
-        <main className="flex-1 pb-24 lg:pb-10">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <main className="flex-1 min-w-0 w-full max-w-full pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:pb-10">
+          <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-w-0">
             {children}
           </div>
         </main>
       </div>
 
-      {/* Mobile Fixed Bottom Navigation Bar (4 Tabs, 64px, 44px+ hit targets) */}
+      {/* Mobile Fixed Bottom Navigation Bar with Home Indicator Safe-Area */}
       <nav
         aria-label="التنقل السفلي"
         className="no-print lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#e2e8f0] pb-safe"

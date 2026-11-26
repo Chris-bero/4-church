@@ -127,7 +127,7 @@ export function SmartAlertsBanner({
                       href={waUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="min-h-[40px] px-3.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+                      className="min-h-[44px] sm:min-h-[40px] px-3.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
                     >
                       <MessageCircle className="w-3.5 h-3.5 shrink-0" />
                       <span>تواصل واتساب</span>
@@ -136,7 +136,7 @@ export function SmartAlertsBanner({
                   <button
                     type="button"
                     onClick={() => onOpenServantProfile(alert.servant.id)}
-                    className="min-h-[40px] px-3.5 rounded-xl border border-[#e2e8f0] bg-white text-[#1e293b] text-xs font-semibold hover:bg-slate-50 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                    className="min-h-[44px] sm:min-h-[40px] px-3.5 rounded-xl border border-[#e2e8f0] bg-white text-[#1e293b] text-xs font-semibold hover:bg-slate-50 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
                   >
                     <User className="w-3.5 h-3.5 text-teal-700 shrink-0" />
                     <span>عرض الملف</span>

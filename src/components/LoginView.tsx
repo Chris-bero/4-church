@@ -193,15 +193,15 @@ export function LoginView({ onOpenGuide }: LoginViewProps) {
       </div>
 
       {/* Main Login Form Area */}
-      <div className="flex-1 flex items-center justify-center p-4 sm:p-8">
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-8 pt-[calc(1.25rem+env(safe-area-inset-top,0px))] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
         <div className="w-full max-w-md space-y-6">
           {/* Mobile Brand Header */}
           <div className="lg:hidden flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-[#0f766e] text-white flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-[#0f766e] text-white flex items-center justify-center shrink-0">
               <BookOpen className="w-5 h-5" />
             </div>
-            <div>
-              <h1 className="text-xl font-bold text-[#1e293b]">متابعة رابعة ابتدائي</h1>
+            <div className="min-w-0">
+              <h1 className="text-xl font-bold text-[#1e293b] truncate">متابعة رابعة ابتدائي</h1>
               <p className="text-xs text-slate-500">لوحة أمين خدمة مدارس الأحد</p>
             </div>
           </div>
@@ -218,7 +218,7 @@ export function LoginView({ onOpenGuide }: LoginViewProps) {
             </div>
           )}
 
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-6">
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 space-y-6">
             <div>
               <h2 className="text-xl font-bold text-slate-900">تسجيل دخول أمين الخدمة</h2>
               <p className="text-sm text-slate-500 mt-1">
@@ -254,7 +254,7 @@ export function LoginView({ onOpenGuide }: LoginViewProps) {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="leader@church.org"
-                    className="w-full min-h-[44px] pr-10 pl-3.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm text-left placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition-colors"
+                    className="w-full min-h-[46px] pr-10 pl-3.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-base md:text-sm text-left placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition-colors"
                   />
                 </div>
               </div>
@@ -276,7 +276,7 @@ export function LoginView({ onOpenGuide }: LoginViewProps) {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full min-h-[44px] pr-10 pl-3.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm text-left placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition-colors"
+                    className="w-full min-h-[46px] pr-10 pl-3.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-base md:text-sm text-left placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition-colors"
                   />
                 </div>
               </div>
@@ -284,7 +284,7 @@ export function LoginView({ onOpenGuide }: LoginViewProps) {
               <button
                 type="submit"
                 disabled={submitting || !isFirebaseConfigured}
-                className="w-full min-h-[46px] rounded-xl bg-[#0f766e] text-white text-sm font-semibold hover:bg-[#115e59] transition-colors disabled:opacity-50 cursor-pointer"
+                className="w-full min-h-[48px] rounded-xl bg-[#0f766e] text-white text-sm font-semibold hover:bg-[#115e59] transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {submitting ? 'جارٍ تسجيل الدخول...' : 'دخول'}
               </button>

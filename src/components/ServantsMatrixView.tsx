@@ -422,7 +422,7 @@ export function ServantsMatrixView({
             ))}
           </select>
 
-          <div className="inline-flex flex-wrap gap-1 p-1 bg-slate-100 rounded-xl">
+          <div className="grid grid-cols-3 lg:inline-flex gap-1 p-1 bg-slate-100 rounded-xl w-full lg:w-auto">
             {(
               [
                 { id: 'last_4', label: 'آخر 4 أسابيع' },
@@ -434,7 +434,7 @@ export function ServantsMatrixView({
                 key={opt.id}
                 type="button"
                 onClick={() => setRangeFilter(opt.id)}
-                className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                className={`min-h-[44px] lg:min-h-[38px] px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                   rangeFilter === opt.id
                     ? 'bg-white text-[#1e293b] shadow-xs'
                     : 'text-slate-600 hover:text-[#1e293b]'
@@ -538,15 +538,21 @@ export function ServantsMatrixView({
           لا توجد نتائج مطابقة للبحث أو الفصل المختار.
         </div>
       ) : (
-        <div className="bg-white border border-[#e2e8f0] rounded-2xl overflow-hidden">
-          <div className="overflow-x-auto">
+        <div className="bg-white border border-[#e2e8f0] rounded-2xl overflow-hidden max-w-full">
+          <div className="sm:hidden px-3.5 py-2 border-b border-slate-100 bg-slate-50/70 text-[11px] text-slate-500 flex items-center justify-between">
+            <span>اسحب الجدول أفقياً لعرض باقي الأسابيع</span>
+            <span className="font-semibold text-[#0f766e] tabular-nums">
+              {chronologicalWeeks.length} أسبوع
+            </span>
+          </div>
+          <div className="w-full max-w-full overflow-x-auto touch-scroll-x">
             <table className="w-full text-right border-collapse">
               <thead>
                 <tr className="border-b border-[#e2e8f0] bg-slate-50 text-xs font-bold text-slate-600">
                   {/* Sticky Right Servant + Class Header (RTL) */}
-                  <th className="sticky right-0 z-20 bg-slate-50 py-3.5 px-4 min-w-[180px] sm:min-w-[215px] border-l border-[#e2e8f0] shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.06)]">
-                    <span className="block text-[#1e293b]">الخادم والفصل</span>
-                    <span className="block text-[11px] font-normal text-slate-400 mt-0.5 tabular-nums">
+                  <th className="sticky right-0 z-20 bg-slate-50 py-2.5 px-2.5 sm:py-3.5 sm:px-4 min-w-[128px] max-w-[144px] sm:min-w-[205px] sm:max-w-none border-l border-[#e2e8f0] shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.08)]">
+                    <span className="block text-[#1e293b] text-xs sm:text-xs">الخادم والفصل</span>
+                    <span className="block text-[10px] sm:text-[11px] font-normal text-slate-400 mt-0.5 tabular-nums">
                       {filteredServants.length} خادم
                     </span>
                   </th>
@@ -557,13 +563,13 @@ export function ServantsMatrixView({
                     return (
                       <th
                         key={wk}
-                        className="py-3 px-2.5 text-center whitespace-nowrap min-w-[122px] border-l border-slate-100"
+                        className="py-2.5 px-1.5 sm:py-3 sm:px-2.5 text-center whitespace-nowrap min-w-[96px] sm:min-w-[122px] border-l border-slate-100"
                       >
-                        <span className="block text-xs font-bold text-[#1e293b] tabular-nums">
+                        <span className="block text-[11px] sm:text-xs font-bold text-[#1e293b] tabular-nums">
                           {formatFridayDayMonth(wk)}
                         </span>
                         <span
-                          className={`block text-[11px] font-semibold mt-0.5 tabular-nums ${
+                          className={`block text-[10px] sm:text-[11px] font-semibold mt-0.5 tabular-nums ${
                             !wkAvg || wkAvg.count === 0
                               ? 'text-slate-300'
                               : wkAvg.avg >= 80
@@ -580,11 +586,11 @@ export function ServantsMatrixView({
                   })}
 
                   {/* Trailing Overall Servant Average */}
-                  <th className="py-3 px-3.5 text-center whitespace-nowrap min-w-[92px] bg-slate-100/70">
-                    <span className="block text-xs font-bold text-[#1e293b]">
+                  <th className="py-2.5 px-2.5 sm:py-3 sm:px-3.5 text-center whitespace-nowrap min-w-[78px] sm:min-w-[92px] bg-slate-100/70">
+                    <span className="block text-[11px] sm:text-xs font-bold text-[#1e293b]">
                       المتوسط
                     </span>
-                    <span className="block text-[11px] font-normal text-slate-400 mt-0.5">
+                    <span className="block text-[10px] sm:text-[11px] font-normal text-slate-400 mt-0.5">
                       للخادم
                     </span>
                   </th>
@@ -619,12 +625,12 @@ export function ServantsMatrixView({
                       className="group hover:bg-slate-50/70 transition-colors"
                     >
                       {/* Sticky Right Servant + Class Cell (RTL) */}
-                      <td className="sticky right-0 z-10 bg-white group-hover:bg-slate-50 py-3 px-4 border-l border-[#e2e8f0] shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.06)] transition-colors">
+                      <td className="sticky right-0 z-10 bg-white group-hover:bg-slate-50 py-2.5 px-2.5 sm:py-3 sm:px-4 border-l border-[#e2e8f0] shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.08)] transition-colors">
                         <div className="min-w-0">
                           <button
                             type="button"
                             onClick={() => onOpenServantProfile(servant.id)}
-                            className={`text-right text-sm font-bold hover:text-[#0f766e] hover:underline underline-offset-4 transition-colors truncate block max-w-[180px] cursor-pointer ${
+                            className={`text-right text-xs sm:text-sm font-bold hover:text-[#0f766e] hover:underline underline-offset-4 transition-colors truncate block max-w-[116px] sm:max-w-[180px] cursor-pointer ${
                               servant.active
                                 ? 'text-[#1e293b]'
                                 : 'text-slate-400 line-through'
@@ -632,7 +638,7 @@ export function ServantsMatrixView({
                           >
                             {servant.name}
                           </button>
-                          <div className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1.5 whitespace-nowrap">
+                          <div className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 flex items-center gap-1 whitespace-nowrap truncate max-w-[116px] sm:max-w-none">
                             <span>{shortClassName}</span>
                             {!servant.active && (
                               <>
@@ -651,13 +657,13 @@ export function ServantsMatrixView({
                           return (
                             <td
                               key={wk}
-                              className="p-1.5 text-center border-l border-slate-100 align-middle"
+                              className="p-1 sm:p-1.5 text-center border-l border-slate-100 align-middle"
                             >
                               <button
                                 type="button"
                                 onClick={() => openQuickEdit(servant, wk)}
                                 title={`تسجيل تقييم ${servant.name} — ${formatFridayDayMonth(wk)}`}
-                                className="w-full min-h-[60px] rounded-xl text-slate-300 hover:text-[#0f766e] hover:bg-teal-50/60 border border-transparent hover:border-teal-200 transition-colors flex items-center justify-center text-base font-medium cursor-pointer"
+                                className="w-full min-h-[54px] sm:min-h-[60px] rounded-xl text-slate-300 hover:text-[#0f766e] hover:bg-teal-50/60 border border-transparent hover:border-teal-200 transition-colors flex items-center justify-center text-base font-medium cursor-pointer"
                               >
                                 —
                               </button>
@@ -679,23 +685,23 @@ export function ServantsMatrixView({
                         return (
                           <td
                             key={wk}
-                            className="p-1.5 text-center border-l border-slate-100 align-middle"
+                            className="p-1 sm:p-1.5 text-center border-l border-slate-100 align-middle"
                           >
                             <button
                               type="button"
                               onClick={() => openQuickEdit(servant, wk)}
                               title={`تعديل تقييم ${servant.name} — ${formatFridayDayMonth(wk)} (${score}%)`}
-                              className="w-full rounded-xl p-1.5 border border-transparent hover:border-[#0f766e]/40 hover:bg-teal-50/30 transition-colors flex flex-col items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]"
+                              className="w-full min-h-[54px] sm:min-h-[60px] rounded-xl p-1 sm:p-1.5 border border-transparent hover:border-[#0f766e]/40 hover:bg-teal-50/30 transition-colors flex flex-col items-center justify-center gap-1 sm:gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]"
                             >
                               {/* Prominent Weekly Score Badge */}
                               <span
-                                className={`w-full py-1 px-2 rounded-lg border text-xs font-extrabold tabular-nums leading-none ${scoreBadgeClasses}`}
+                                className={`w-full py-0.5 sm:py-1 px-1.5 sm:px-2 rounded-lg border text-[11px] sm:text-xs font-extrabold tabular-nums leading-none ${scoreBadgeClasses}`}
                               >
                                 {score}%
                               </span>
 
                               {/* Compact Sub-Indicators (خ / ق / ت / ف) */}
-                              <div className="flex items-center justify-center gap-1 text-[10px] font-bold">
+                              <div className="flex items-center justify-center gap-0.5 sm:gap-1 text-[9px] sm:text-[10px] font-bold">
                                 <span
                                   title={
                                     rec.serviceStatus === 'present'
@@ -704,7 +710,7 @@ export function ServantsMatrixView({
                                         ? 'الخدمة: اعتذر (12.5)'
                                         : 'الخدمة: غاب (0)'
                                   }
-                                  className={`w-5 h-5 rounded-md inline-flex items-center justify-center ${
+                                  className={`w-[18px] h-[18px] sm:w-5 sm:h-5 rounded inline-flex items-center justify-center ${
                                     rec.serviceStatus === 'present'
                                       ? 'bg-emerald-100 text-emerald-800'
                                       : rec.serviceStatus === 'excused'
@@ -723,7 +729,7 @@ export function ServantsMatrixView({
                                         ? 'القداس: اعتذر (12.5)'
                                         : 'القداس: غاب (0)'
                                   }
-                                  className={`w-5 h-5 rounded-md inline-flex items-center justify-center ${
+                                  className={`w-[18px] h-[18px] sm:w-5 sm:h-5 rounded inline-flex items-center justify-center ${
                                     litStatus === 'present'
                                       ? 'bg-emerald-100 text-emerald-800'
                                       : litStatus === 'excused'
@@ -740,7 +746,7 @@ export function ServantsMatrixView({
                                       ? 'التحضير: تم (25)'
                                       : 'التحضير: لم يحضر (0)'
                                   }
-                                  className={`w-5 h-5 rounded-md inline-flex items-center justify-center ${
+                                  className={`w-[18px] h-[18px] sm:w-5 sm:h-5 rounded inline-flex items-center justify-center ${
                                     rec.lessonPrepared
                                       ? 'bg-emerald-100 text-emerald-800'
                                       : 'bg-rose-100 text-rose-700'
@@ -755,7 +761,7 @@ export function ServantsMatrixView({
                                       ? 'الافتقاد: تم (25)'
                                       : 'الافتقاد: لم يفتقد (0)'
                                   }
-                                  className={`w-5 h-5 rounded-md inline-flex items-center justify-center ${
+                                  className={`w-[18px] h-[18px] sm:w-5 sm:h-5 rounded inline-flex items-center justify-center ${
                                     rec.visitationDone
                                       ? 'bg-emerald-100 text-emerald-800'
                                       : 'bg-rose-100 text-rose-700'
@@ -770,13 +776,13 @@ export function ServantsMatrixView({
                       })}
 
                       {/* Trailing Servant Average Cell */}
-                      <td className="py-3 px-3 text-center bg-slate-50/50 tabular-nums align-middle">
+                      <td className="py-2.5 px-2 sm:py-3 sm:px-3 text-center bg-slate-50/50 tabular-nums align-middle">
                         {servantAvg === null ? (
                           <span className="text-slate-300">—</span>
                         ) : (
                           <div>
                             <span
-                              className={`text-sm font-extrabold ${
+                              className={`text-xs sm:text-sm font-extrabold ${
                                 servantAvg >= 80
                                   ? 'text-emerald-700'
                                   : servantAvg >= 50
@@ -816,10 +822,15 @@ export function ServantsMatrixView({
         >
           <form
             onSubmit={handleSaveQuickEdit}
-            className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border border-[#e2e8f0] overflow-hidden shadow-2xl"
+            className="bg-white w-full sm:max-w-md max-h-[92dvh] rounded-t-3xl sm:rounded-2xl border border-[#e2e8f0] flex flex-col overflow-hidden shadow-2xl"
           >
+            {/* Mobile Grab Handle */}
+            <div className="sm:hidden bg-[#f8fafc] pt-2.5 pb-0.5 flex justify-center shrink-0">
+              <span className="w-10 h-1.5 rounded-full bg-slate-300" aria-hidden="true" />
+            </div>
+
             {/* Modal Header */}
-            <div className="px-5 py-4 border-b border-[#e2e8f0] bg-[#f8fafc] flex items-start justify-between gap-3">
+            <div className="px-5 py-3.5 sm:py-4 border-b border-[#e2e8f0] bg-[#f8fafc] flex items-start justify-between gap-3 shrink-0">
               <div className="min-w-0">
                 <h2
                   id="quick-edit-matrix-title"
@@ -842,14 +853,14 @@ export function ServantsMatrixView({
                 disabled={savingEdit}
                 onClick={() => setEditTarget(null)}
                 aria-label="إغلاق"
-                className="min-h-[40px] min-w-[40px] rounded-xl text-slate-500 hover:bg-slate-200/70 hover:text-slate-900 inline-flex items-center justify-center shrink-0 cursor-pointer"
+                className="min-h-[44px] min-w-[44px] rounded-xl text-slate-500 hover:bg-slate-200/70 hover:text-slate-900 inline-flex items-center justify-center shrink-0 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Modal Body */}
-            <div className="p-5 space-y-4">
+            {/* Modal Scrollable Body */}
+            <div className="flex-1 overflow-y-auto touch-scroll-y p-5 space-y-4">
               {/* Live Calculated Score Preview */}
               <div
                 className={`rounded-xl border px-4 py-3 flex items-center justify-between ${
@@ -885,7 +896,7 @@ export function ServantsMatrixView({
                         : '0 / 25'}
                   </span>
                 </div>
-                <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl">
+                <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-full sm:rounded-xl">
                   {(
                     [
                       { id: 'present', label: 'حضر', activeCls: 'bg-emerald-600 text-white' },
@@ -897,7 +908,7 @@ export function ServantsMatrixView({
                       key={opt.id}
                       type="button"
                       onClick={() => setDraftService(opt.id)}
-                      className={`min-h-[40px] rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                      className={`min-h-[44px] sm:min-h-[40px] rounded-full sm:rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                         draftService === opt.id
                           ? `${opt.activeCls} shadow-xs`
                           : 'text-slate-600 hover:bg-white/80'
@@ -924,7 +935,7 @@ export function ServantsMatrixView({
                         : '0 / 25'}
                   </span>
                 </div>
-                <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl">
+                <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-full sm:rounded-xl">
                   {(
                     [
                       { id: 'present', label: 'حضر', activeCls: 'bg-emerald-600 text-white' },
@@ -936,7 +947,7 @@ export function ServantsMatrixView({
                       key={opt.id}
                       type="button"
                       onClick={() => setDraftLiturgy(opt.id)}
-                      className={`min-h-[40px] rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                      className={`min-h-[44px] sm:min-h-[40px] rounded-full sm:rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                         draftLiturgy === opt.id
                           ? `${opt.activeCls} shadow-xs`
                           : 'text-slate-600 hover:bg-white/80'
@@ -1004,13 +1015,13 @@ export function ServantsMatrixView({
                   value={draftNotes}
                   onChange={(e) => setDraftNotes(e.target.value)}
                   placeholder="سبب الاعتذار أو ملاحظة سريعة..."
-                  className="w-full min-h-[42px] px-3.5 rounded-xl border border-slate-300 text-sm text-[#1e293b] focus:outline-none focus:ring-2 focus:ring-teal-700/20 focus:border-[#0f766e]"
+                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-300 text-base sm:text-sm text-[#1e293b] focus:outline-none focus:ring-2 focus:ring-teal-700/20 focus:border-[#0f766e]"
                 />
               </div>
             </div>
 
-            {/* Modal Footer */}
-            <div className="px-5 py-3.5 border-t border-[#e2e8f0] bg-slate-50 flex items-center justify-end gap-2.5">
+            {/* Modal Footer with iPhone Home Indicator Safe-Area */}
+            <div className="px-5 pt-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom,0px))] sm:pb-3.5 border-t border-[#e2e8f0] bg-slate-50 flex items-center justify-end gap-2.5 shrink-0">
               <button
                 type="button"
                 disabled={savingEdit}

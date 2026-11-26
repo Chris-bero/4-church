@@ -1,6 +1,13 @@
 @import "tailwindcss";
 
 @layer base {
+  html,
+  body {
+    overflow-x: hidden;
+    max-width: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+
   html {
     font-family: 'Cairo', system-ui, -apple-system, sans-serif;
     direction: rtl;
@@ -11,6 +18,13 @@
     background-color: #f8fafc;
     color: #0f172a;
     margin: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font-size: 16px;
   }
 
   .font-mono-num {
@@ -23,9 +37,32 @@
   }
 }
 
-/* Safe area padding for mobile bottom navigation */
+/* Prevent iOS Safari auto-zoom on form controls across all touch & mobile viewports */
+@media (max-width: 1023px), (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* iPhone notch & Home Indicator safe-area utilities */
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.touch-scroll-x {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+.touch-scroll-y {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
 }
 
 /* Dedicated High-Contrast Print Stylesheet */

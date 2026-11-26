@@ -64,11 +64,11 @@ export function ClassComparisonChart({ metrics }: ClassComparisonChartProps) {
         </div>
 
         {/* Metric Focus Filter (hidden in print) */}
-        <div className="no-print inline-flex flex-wrap gap-1 p-1 bg-slate-100 rounded-xl">
+        <div className="no-print flex flex-wrap gap-1 p-1 bg-slate-100 rounded-xl w-full sm:w-auto">
           <button
             type="button"
             onClick={() => setFocus('all')}
-            className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+            className={`min-h-[40px] sm:min-h-[36px] px-2.5 sm:px-3 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
               focus === 'all'
                 ? 'bg-white text-[#1e293b] shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
@@ -81,7 +81,7 @@ export function ClassComparisonChart({ metrics }: ClassComparisonChartProps) {
               key={s.focus}
               type="button"
               onClick={() => setFocus(s.focus)}
-              className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              className={`min-h-[40px] sm:min-h-[36px] px-2.5 sm:px-3 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                 focus === s.focus
                   ? 'bg-white text-[#1e293b] shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
@@ -94,7 +94,7 @@ export function ClassComparisonChart({ metrics }: ClassComparisonChartProps) {
       </div>
 
       {/* Legend */}
-      <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600">
         {activeSeries.map((s) => (
           <div key={s.key} className="inline-flex items-center gap-1.5 font-medium">
             <span className={`w-3 h-3 rounded-xs shrink-0 ${s.dotClass}`} />
@@ -103,9 +103,13 @@ export function ClassComparisonChart({ metrics }: ClassComparisonChartProps) {
         ))}
       </div>
 
-      {/* Responsive Grouped Vertical Bar Chart */}
-      <div className="pt-2">
-        <div className="relative">
+      {/* Responsive Grouped Vertical Bar Chart (Dedicated Touch Scroller on Mobile) */}
+      <div className="pt-2 w-full max-w-full overflow-x-auto touch-scroll-x">
+        <div
+          className={`relative ${
+            focus === 'all' && metrics.length > 3 ? 'min-w-[520px] sm:min-w-0' : ''
+          }`}
+        >
           {/* Horizontal grid lines */}
           <div
             aria-hidden="true"
@@ -125,14 +129,14 @@ export function ClassComparisonChart({ metrics }: ClassComparisonChartProps) {
 
           {/* Bars Container */}
           <div
-            className="grid gap-4 pr-9 pt-1"
+            className="grid gap-3 sm:gap-4 pr-9 pt-1"
             style={{
               gridTemplateColumns: `repeat(${Math.max(1, metrics.length)}, minmax(0, 1fr))`,
             }}
           >
             {metrics.map((cls) => (
               <div key={cls.classId} className="flex flex-col items-center">
-                <div className="w-full h-48 flex items-end justify-center gap-1.5 sm:gap-2 px-1">
+                <div className="w-full h-48 flex items-end justify-center gap-1 sm:gap-2 px-1">
                   {activeSeries.map((s) => {
                     const value = cls[s.key];
                     return (
@@ -140,7 +144,7 @@ export function ClassComparisonChart({ metrics }: ClassComparisonChartProps) {
                         key={s.key}
                         className="flex-1 max-w-[28px] h-full flex flex-col items-center justify-end group"
                       >
-                        <span className="text-[10px] font-bold text-slate-700 tabular-nums mb-1">
+                        <span className="text-[10px] font-bold text-slate-700 tabular-nums mb-1 whitespace-nowrap">
                           {value}%
                         </span>
                         <div className="w-full bg-slate-100 rounded-t-md overflow-hidden h-full max-h-[160px] flex items-end">

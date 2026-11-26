@@ -168,20 +168,20 @@ export function WeeklyCheckInView({
           <p className="text-sm text-slate-500 mt-1">{formatArabicDate(weekDate)}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center bg-white border border-[#e2e8f0] rounded-xl p-1">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 w-full lg:w-auto">
+          <div className="flex items-center justify-between bg-white border border-[#e2e8f0] rounded-xl p-1 w-full sm:w-auto min-w-0">
             <button
               type="button"
               onClick={() => setWeekDate((prev) => shiftDateByDays(prev, -7))}
               aria-label="الأسبوع السابق"
-              className="min-h-[40px] px-3 rounded-lg text-slate-700 hover:bg-slate-100 text-xs font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap cursor-pointer"
+              className="min-h-[44px] px-2.5 sm:px-3 rounded-lg text-slate-700 hover:bg-slate-100 text-xs font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="w-4 h-4 shrink-0" />
               <span>السابق</span>
             </button>
 
-            <div className="relative flex items-center px-2 border-x border-[#e2e8f0]">
-              <Calendar className="w-4 h-4 text-slate-400 ml-1.5 pointer-events-none shrink-0" />
+            <div className="relative flex items-center justify-center px-1.5 sm:px-2 border-x border-[#e2e8f0] flex-1 sm:flex-none min-w-0">
+              <Calendar className="w-4 h-4 text-slate-400 ml-1 pointer-events-none shrink-0 hidden sm:block" />
               <input
                 type="date"
                 aria-label="اختيار تاريخ الأسبوع"
@@ -189,7 +189,7 @@ export function WeeklyCheckInView({
                 onChange={(e) => {
                   if (e.target.value) setWeekDate(e.target.value);
                 }}
-                className="min-h-[38px] bg-transparent text-xs font-semibold font-mono-num text-[#1e293b] focus:outline-none cursor-pointer"
+                className="min-h-[44px] w-full max-w-[155px] sm:w-auto bg-transparent text-base md:text-xs font-semibold font-mono-num text-[#1e293b] text-center focus:outline-none cursor-pointer"
               />
             </div>
 
@@ -197,10 +197,10 @@ export function WeeklyCheckInView({
               type="button"
               onClick={() => setWeekDate((prev) => shiftDateByDays(prev, 7))}
               aria-label="الأسبوع التالي"
-              className="min-h-[40px] px-3 rounded-lg text-slate-700 hover:bg-slate-100 text-xs font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap cursor-pointer"
+              className="min-h-[44px] px-2.5 sm:px-3 rounded-lg text-slate-700 hover:bg-slate-100 text-xs font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>التالي</span>
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="w-4 h-4 shrink-0" />
             </button>
           </div>
 
@@ -409,16 +409,16 @@ export function WeeklyCheckInView({
             return (
               <article
                 key={servant.id}
-                className="bg-white border border-[#e2e8f0] rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 xl:gap-4 transition-colors hover:border-slate-300"
+                className="bg-white border border-[#e2e8f0] rounded-2xl p-4 sm:px-5 sm:py-4 flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 xl:gap-4 transition-colors hover:border-slate-300"
               >
-                {/* Right Side (RTL): Servant Info + Quick WhatsApp & Profile Icons */}
-                <div className="flex items-center justify-between xl:justify-start gap-3 min-w-0 xl:flex-1">
-                  <div className="min-w-0">
+                {/* Top Header (Mobile) / Right Side (Desktop RTL): Servant Info + Quick WhatsApp & Profile Icons */}
+                <div className="flex items-start sm:items-center justify-between xl:justify-start gap-2.5 min-w-0 xl:flex-1 pb-2.5 border-b border-slate-100 xl:pb-0 xl:border-b-0">
+                  <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <button
                         type="button"
                         onClick={() => onOpenServantProfile(servant.id)}
-                        className="text-right text-sm sm:text-base font-bold text-[#1e293b] hover:text-[#0f766e] hover:underline underline-offset-4 transition-colors truncate cursor-pointer"
+                        className="text-right text-[15px] sm:text-base font-bold text-[#1e293b] hover:text-[#0f766e] hover:underline underline-offset-4 transition-colors truncate max-w-full cursor-pointer"
                       >
                         {servant.name}
                       </button>
@@ -444,7 +444,7 @@ export function WeeklyCheckInView({
                     </div>
                   </div>
 
-                  {/* Quick WhatsApp & Profile Icon Buttons */}
+                  {/* Quick WhatsApp & Profile Icon Buttons (44px+ on mobile) */}
                   <div className="flex items-center gap-1.5 shrink-0">
                     {waUrl && (
                       <a
@@ -453,7 +453,7 @@ export function WeeklyCheckInView({
                         rel="noopener noreferrer"
                         title="تواصل واتساب"
                         aria-label={`واتساب ${servant.name}`}
-                        className="min-h-[40px] min-w-[40px] rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition-colors inline-flex items-center justify-center"
+                        className="min-h-[44px] min-w-[44px] xl:min-h-[40px] xl:min-w-[40px] rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition-colors inline-flex items-center justify-center"
                       >
                         <MessageCircle className="w-4 h-4" />
                       </a>
@@ -463,29 +463,29 @@ export function WeeklyCheckInView({
                       onClick={() => onOpenServantProfile(servant.id)}
                       title="عرض بروفايل الخادم والملاحظات الخاصة"
                       aria-label={`ملف ${servant.name}`}
-                      className="min-h-[40px] min-w-[40px] rounded-xl border border-[#e2e8f0] bg-white text-slate-600 hover:bg-slate-100 hover:text-[#1e293b] transition-colors inline-flex items-center justify-center cursor-pointer"
+                      className="min-h-[44px] min-w-[44px] xl:min-h-[40px] xl:min-w-[40px] rounded-xl border border-[#e2e8f0] bg-white text-slate-600 hover:bg-slate-100 hover:text-[#1e293b] transition-colors inline-flex items-center justify-center cursor-pointer"
                     >
                       <UserRound className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
 
-                {/* Left Side (RTL): All 4 Weekly Controls — 3-State Service + 3-State Liturgy + Lesson Prep + Visitation */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:flex xl:items-center gap-2 w-full xl:w-auto xl:shrink-0">
-                  {/* 1. حضور الخدمة: 3-state (حضر / اعتذر / غاب) */}
-                  <div className="flex items-center gap-1.5 bg-slate-100/90 border border-slate-200/70 rounded-xl p-1 min-h-[44px]">
-                    <span className="text-[11px] font-bold text-slate-600 px-1.5 whitespace-nowrap shrink-0">
+                {/* Controls Grid: Mobile vertical stack (Full-width 3-segment pill bars + 2-col Prep/Visitation), Desktop single row */}
+                <div className="flex flex-col gap-3 md:grid md:grid-cols-2 md:gap-2.5 xl:flex xl:flex-row xl:items-center xl:gap-2 w-full xl:w-auto xl:shrink-0">
+                  {/* 1. حضور الخدمة: 3-state full-width pill bar on mobile */}
+                  <div className="flex flex-col gap-1.5 xl:flex-row xl:items-center xl:gap-1.5 xl:bg-slate-100/90 xl:border xl:border-slate-200/70 xl:rounded-xl xl:p-1 xl:min-h-[44px]">
+                    <span className="text-xs xl:text-[11px] font-bold text-slate-600 px-0.5 xl:px-1.5 whitespace-nowrap shrink-0">
                       الخدمة
                     </span>
                     <div
                       role="group"
                       aria-label={`حضور خدمة ${servant.name}`}
-                      className="grid grid-cols-3 gap-0.5 flex-1 xl:w-[152px]"
+                      className="grid grid-cols-3 gap-1 p-1 rounded-full xl:p-0 xl:rounded-none xl:gap-0.5 bg-slate-100/90 border border-slate-200/80 xl:bg-transparent xl:border-0 w-full xl:w-[152px]"
                     >
                       <button
                         type="button"
                         onClick={() => handleStatusChange(servant, 'present')}
-                        className={`min-h-[36px] px-1.5 rounded-lg text-[11px] font-bold inline-flex items-center justify-center transition-colors whitespace-nowrap cursor-pointer ${
+                        className={`min-h-[44px] xl:min-h-[36px] px-2 xl:px-1.5 rounded-full xl:rounded-lg text-xs xl:text-[11px] font-bold inline-flex items-center justify-center transition-colors whitespace-nowrap cursor-pointer ${
                           serviceStatus === 'present'
                             ? 'bg-emerald-600 text-white shadow-xs'
                             : 'text-slate-600 hover:bg-white/80 hover:text-[#1e293b]'
@@ -497,7 +497,7 @@ export function WeeklyCheckInView({
                       <button
                         type="button"
                         onClick={() => handleStatusChange(servant, 'excused')}
-                        className={`min-h-[36px] px-1.5 rounded-lg text-[11px] font-bold inline-flex items-center justify-center transition-colors whitespace-nowrap cursor-pointer ${
+                        className={`min-h-[44px] xl:min-h-[36px] px-2 xl:px-1.5 rounded-full xl:rounded-lg text-xs xl:text-[11px] font-bold inline-flex items-center justify-center transition-colors whitespace-nowrap cursor-pointer ${
                           serviceStatus === 'excused'
                             ? 'bg-amber-600 text-white shadow-xs'
                             : 'text-slate-600 hover:bg-white/80 hover:text-[#1e293b]'
@@ -509,7 +509,7 @@ export function WeeklyCheckInView({
                       <button
                         type="button"
                         onClick={() => handleStatusChange(servant, 'absent')}
-                        className={`min-h-[36px] px-1.5 rounded-lg text-[11px] font-bold inline-flex items-center justify-center transition-colors whitespace-nowrap cursor-pointer ${
+                        className={`min-h-[44px] xl:min-h-[36px] px-2 xl:px-1.5 rounded-full xl:rounded-lg text-xs xl:text-[11px] font-bold inline-flex items-center justify-center transition-colors whitespace-nowrap cursor-pointer ${
                           serviceStatus === 'absent'
                             ? 'bg-rose-600 text-white shadow-xs'
                             : 'text-slate-600 hover:bg-white/80 hover:text-[#1e293b]'
@@ -520,21 +520,21 @@ export function WeeklyCheckInView({
                     </div>
                   </div>
 
-                  {/* 2. حضور القداس: 3-state (حضر / اعتذر / غاب) */}
-                  <div className="flex items-center gap-1.5 bg-slate-100/90 border border-slate-200/70 rounded-xl p-1 min-h-[44px]">
-                    <span className="text-[11px] font-bold text-slate-600 px-1.5 inline-flex items-center gap-1 whitespace-nowrap shrink-0">
-                      <Church className="w-3 h-3 text-[#0f766e] shrink-0" />
+                  {/* 2. حضور القداس: 3-state full-width pill bar on mobile */}
+                  <div className="flex flex-col gap-1.5 xl:flex-row xl:items-center xl:gap-1.5 xl:bg-slate-100/90 xl:border xl:border-slate-200/70 xl:rounded-xl xl:p-1 xl:min-h-[44px]">
+                    <span className="text-xs xl:text-[11px] font-bold text-slate-600 px-0.5 xl:px-1.5 inline-flex items-center gap-1 whitespace-nowrap shrink-0">
+                      <Church className="w-3.5 h-3.5 xl:w-3 xl:h-3 text-[#0f766e] shrink-0" />
                       <span>القداس</span>
                     </span>
                     <div
                       role="group"
                       aria-label={`حضور قداس ${servant.name}`}
-                      className="grid grid-cols-3 gap-0.5 flex-1 xl:w-[152px]"
+                      className="grid grid-cols-3 gap-1 p-1 rounded-full xl:p-0 xl:rounded-none xl:gap-0.5 bg-slate-100/90 border border-slate-200/80 xl:bg-transparent xl:border-0 w-full xl:w-[152px]"
                     >
                       <button
                         type="button"
                         onClick={() => handleLiturgyStatusChange(servant, 'present')}
-                        className={`min-h-[36px] px-1.5 rounded-lg text-[11px] font-bold inline-flex items-center justify-center transition-colors whitespace-nowrap cursor-pointer ${
+                        className={`min-h-[44px] xl:min-h-[36px] px-2 xl:px-1.5 rounded-full xl:rounded-lg text-xs xl:text-[11px] font-bold inline-flex items-center justify-center transition-colors whitespace-nowrap cursor-pointer ${
                           liturgyStatus === 'present'
                             ? 'bg-emerald-600 text-white shadow-xs'
                             : 'text-slate-600 hover:bg-white/80 hover:text-[#1e293b]'
@@ -546,7 +546,7 @@ export function WeeklyCheckInView({
                       <button
                         type="button"
                         onClick={() => handleLiturgyStatusChange(servant, 'excused')}
-                        className={`min-h-[36px] px-1.5 rounded-lg text-[11px] font-bold inline-flex items-center justify-center transition-colors whitespace-nowrap cursor-pointer ${
+                        className={`min-h-[44px] xl:min-h-[36px] px-2 xl:px-1.5 rounded-full xl:rounded-lg text-xs xl:text-[11px] font-bold inline-flex items-center justify-center transition-colors whitespace-nowrap cursor-pointer ${
                           liturgyStatus === 'excused'
                             ? 'bg-amber-600 text-white shadow-xs'
                             : 'text-slate-600 hover:bg-white/80 hover:text-[#1e293b]'
@@ -558,7 +558,7 @@ export function WeeklyCheckInView({
                       <button
                         type="button"
                         onClick={() => handleLiturgyStatusChange(servant, 'absent')}
-                        className={`min-h-[36px] px-1.5 rounded-lg text-[11px] font-bold inline-flex items-center justify-center transition-colors whitespace-nowrap cursor-pointer ${
+                        className={`min-h-[44px] xl:min-h-[36px] px-2 xl:px-1.5 rounded-full xl:rounded-lg text-xs xl:text-[11px] font-bold inline-flex items-center justify-center transition-colors whitespace-nowrap cursor-pointer ${
                           liturgyStatus === 'absent'
                             ? 'bg-rose-600 text-white shadow-xs'
                             : 'text-slate-600 hover:bg-white/80 hover:text-[#1e293b]'
@@ -569,35 +569,35 @@ export function WeeklyCheckInView({
                     </div>
                   </div>
 
-                  {/* 3 & 4. التحضير والافتقاد */}
-                  <div className="grid grid-cols-2 gap-2 sm:col-span-2 xl:flex xl:items-center xl:gap-2">
-                    {/* 3. تحضير الدرس: Toggle button (تم التحضير green / لم يحضر neutral) */}
+                  {/* 3 & 4. التحضير والافتقاد: Side-by-side 2-column row on mobile */}
+                  <div className="grid grid-cols-2 gap-2.5 md:col-span-2 xl:flex xl:items-center xl:gap-2">
+                    {/* 3. تحضير الدرس */}
                     <button
                       type="button"
                       onClick={() => handleToggleLessonPrep(servant, lessonPrepared)}
                       aria-pressed={lessonPrepared}
-                      className={`min-h-[44px] px-2.5 sm:px-3 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer xl:min-w-[108px] ${
+                      className={`min-h-[44px] px-3 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer xl:min-w-[108px] ${
                         lessonPrepared
                           ? 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100/80'
                           : 'bg-white border-[#e2e8f0] text-slate-600 hover:bg-slate-50'
                       }`}
                     >
-                      <BookOpenCheck className="w-3.5 h-3.5 shrink-0" />
+                      <BookOpenCheck className="w-4 h-4 xl:w-3.5 xl:h-3.5 shrink-0" />
                       <span>{lessonPrepared ? 'تم التحضير' : 'لم يحضر'}</span>
                     </button>
 
-                    {/* 4. الافتقاد: Toggle button (تم الافتقاد green / لم يفتقد neutral) */}
+                    {/* 4. الافتقاد */}
                     <button
                       type="button"
                       onClick={() => handleToggleVisitation(servant, visitationDone)}
                       aria-pressed={visitationDone}
-                      className={`min-h-[44px] px-2.5 sm:px-3 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer xl:min-w-[108px] ${
+                      className={`min-h-[44px] px-3 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer xl:min-w-[108px] ${
                         visitationDone
                           ? 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100/80'
                           : 'bg-white border-[#e2e8f0] text-slate-600 hover:bg-slate-50'
                       }`}
                     >
-                      <HeartHandshake className="w-3.5 h-3.5 shrink-0" />
+                      <HeartHandshake className="w-4 h-4 xl:w-3.5 xl:h-3.5 shrink-0" />
                       <span>{visitationDone ? 'تم الافتقاد' : 'لم يفتقد'}</span>
                     </button>
                   </div>

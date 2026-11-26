@@ -23,23 +23,29 @@ export function FirebaseGuideModal({ open, onClose }: FirebaseGuideModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="firebase-guide-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
-      <div className="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-2xl border border-slate-200 max-h-[90vh] flex flex-col overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
-          <h2 id="firebase-guide-title" className="text-lg font-bold text-slate-900">
+      <div className="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-2xl border border-slate-200 max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl">
+        <div className="sm:hidden pt-2.5 pb-0.5 flex justify-center shrink-0">
+          <span className="w-10 h-1.5 rounded-full bg-slate-300" aria-hidden="true" />
+        </div>
+        <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 shrink-0">
+          <h2 id="firebase-guide-title" className="text-base sm:text-lg font-bold text-slate-900">
             دليل ربط Firebase وإعداد حساب أمين الخدمة
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="إغلاق"
-            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto space-y-6 text-sm text-slate-700 leading-relaxed">
+        <div className="p-5 sm:p-6 overflow-y-auto touch-scroll-y space-y-6 text-sm text-slate-700 leading-relaxed">
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
             <div className="flex items-center gap-2 font-semibold text-slate-900">
               {isFirebaseConfigured ? (
@@ -119,7 +125,7 @@ export function FirebaseGuideModal({ open, onClose }: FirebaseGuideModalProps) {
           </div>
         </div>
 
-        <div className="px-6 py-4 border-t border-slate-200 bg-slate-50 flex justify-end">
+        <div className="px-5 sm:px-6 pt-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom,0px))] sm:pb-4 border-t border-slate-200 bg-slate-50 flex justify-end shrink-0">
           <button
             type="button"
             onClick={onClose}
