@@ -1,0 +1,188 @@
+{
+  "entities": {
+    "ClassItem": {
+      "title": "ClassItem",
+      "description": "A Grade 4 Sunday School class managed by the service leader.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Display name of the class (e.g., فصل رابعة أول)."
+        },
+        "order": {
+          "type": "number",
+          "description": "Numeric sort order of the class (0 to 1000)."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the service leader who owns this class."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the class was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the class was last updated."
+        }
+      },
+      "required": ["name", "order", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Servant": {
+      "title": "Servant",
+      "description": "A Sunday School servant assigned to a specific class.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Full name of the servant."
+        },
+        "classId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID of the class this servant serves in."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 30,
+          "description": "Private phone number of the servant (PII, owner-restricted)."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the servant is currently active in weekly tracking."
+        },
+        "privateNotes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000,
+          "description": "Private pastoral leader notes about the servant (PII, owner-restricted)."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the service leader who owns this servant record."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the servant record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the servant record was last updated."
+        }
+      },
+      "required": ["name", "classId", "phone", "active", "ownerId", "createdAt", "updatedAt"]
+    },
+    "WeeklyRecord": {
+      "title": "WeeklyRecord",
+      "description": "Weekly commitment and boolean visitation log for a single servant on a given Friday weekDate.",
+      "type": "object",
+      "properties": {
+        "weekDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "YYYY-MM-DD Friday week identifier."
+        },
+        "servantId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID of the tracked servant."
+        },
+        "classId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID of the servant's class."
+        },
+        "serviceStatus": {
+          "type": "string",
+          "enum": ["present", "absent", "excused"],
+          "description": "Service attendance status."
+        },
+        "liturgyAttended": {
+          "type": "boolean",
+          "description": "Whether the servant attended liturgy this week."
+        },
+        "lessonPrepared": {
+          "type": "boolean",
+          "description": "Whether the servant prepared and submitted the lesson."
+        },
+        "visitationDone": {
+          "type": "boolean",
+          "description": "Whether the servant completed weekly visitation (تم الافتقاد / لم يفتقد)."
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000,
+          "description": "Optional weekly pastoral notes."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the service leader who owns this weekly record."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the record was last updated."
+        }
+      },
+      "required": [
+        "weekDate",
+        "servantId",
+        "classId",
+        "serviceStatus",
+        "liturgyAttended",
+        "lessonPrepared",
+        "visitationDone",
+        "notes",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/classes/{classId}": {
+      "schema": { "$ref": "#/entities/ClassItem" },
+      "description": "Sunday School classes owned by the authenticated service leader."
+    },
+    "/servants/{servantId}": {
+      "schema": { "$ref": "#/entities/Servant" },
+      "description": "Servants belonging to classes owned by the authenticated service leader (contains phone and privateNotes PII, strictly owner-isolated)."
+    },
+    "/weekly_records/{recordId}": {
+      "schema": { "$ref": "#/entities/WeeklyRecord" },
+      "description": "Weekly servant commitment and boolean visitation records, owned by the authenticated service leader."
+    }
+  }
+}

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#0f766e" />
+  <rect x="36" y="36" width="440" height="440" rx="84" stroke="#ffffff" stroke-opacity="0.16" stroke-width="6" />
+  <!-- Cross accent above open book -->
+  <path d="M256 108V184M224 140H288" stroke="#ffffff" stroke-width="22" stroke-linecap="round" />
+  <!-- Open book pages representing Sunday School service -->
+  <path
+    d="M124 232C124 218.745 134.745 208 148 208H212C236.301 208 256 227.699 256 252V376C256 359.431 242.569 346 226 346H148C134.745 346 124 335.255 124 322V232Z"
+    fill="#ffffff"
+    fill-opacity="0.95"
+  />
+  <path
+    d="M388 232C388 218.745 377.255 208 364 208H300C275.699 208 256 227.699 256 252V376C256 359.431 269.431 346 286 346H364C377.255 346 388 335.255 388 322V232Z"
+    fill="#ffffff"
+    fill-opacity="0.82"
+  />
+  <!-- Subtle check / shepherd care curve -->
+  <path d="M172 396H340" stroke="#99f6e4" stroke-width="14" stroke-linecap="round" />
+</svg>
